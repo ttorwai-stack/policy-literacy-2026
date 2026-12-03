@@ -23,6 +23,25 @@ header .tt small{display:block;font-size:12px;color:var(--sub);font-weight:500}
 .dot.on{background:#2fbf71}
 .tg{border:1px solid var(--line);background:none;color:var(--sub);font:inherit;font-size:12px;padding:6px 8px;border-radius:6px}
 main{padding:18px 16px}
+.cols{display:block}
+.pv{display:none}
+/* 패드: 가운데 정렬·글자 크게 */
+@media (min-width:700px){
+ header,main{max-width:900px;margin:0 auto}
+ header{padding-left:24px;padding-right:24px}
+ main{padding:28px 24px}
+ header .no{font-size:36px} header .tt{font-size:19px} header .tt small{font-size:14px}
+ .ln.cue,.ln.note{font-size:17px}
+ nav{grid-template-columns:200px 260px 200px;justify-content:center}
+}
+/* 노트북 가로 화면: 왼쪽 지금 멘트, 오른쪽 다음 장 미리 보기 */
+@media (min-width:1100px) and (orientation:landscape){
+ header,main{max-width:1400px}
+ .cols{display:grid;grid-template-columns:1.6fr 1fr;gap:40px;align-items:start}
+ .pv{display:block;border-left:1px solid var(--line);padding-left:32px;opacity:.55}
+ .pv .ln{font-size:calc(var(--fs) * .75)}
+ .cols .next{display:none}
+}
 .sec{font-size:12px;letter-spacing:.2em;color:var(--sub);margin-bottom:10px}
 .ln{font-size:var(--fs,21px);line-height:1.65;margin-bottom:16px;font-weight:500}
 .ln.cue{font-size:14px;color:var(--cue);font-weight:700;line-height:1.5}
@@ -131,6 +150,8 @@ nav .mid.on{color:var(--acc)}
     document.getElementById('tt').innerHTML=esc(p.t)+'<small>'+esc(p.g)+' · '+(cur+1)+' / '+P.length+'</small>';
     var h='';p.L.forEach(function(l){h+='<p class="ln'+(l[0]==='c'?' cue':l[0]==='n'?' note':'')+'">'+(l[0]==='c'?'▶ ':l[0]==='n'?'※ ':'○ ')+esc(l[1])+'</p>'});
     var nx=P[cur+1];if(nx)h+='<p class="next">다음 화면 <b>'+(cur+2)+'. '+esc(nx.t)+'</b></p>';
+    var pv='';if(nx){pv='<p class="sec">다음 화면 '+(cur+2)+'. '+esc(nx.t)+'</p>';nx.L.forEach(function(l){pv+='<p class="ln'+(l[0]==='c'?' cue':l[0]==='n'?' note':'')+'">'+(l[0]==='c'?'▶ ':l[0]==='n'?'※ ':'○ ')+esc(l[1])+'</p>'})}
+    h='<div class="cols"><div>'+h+'</div><aside class="pv">'+pv+'</aside></div>';
     h+='<p class="foot">Prompted by kidsreturn_79</p>';
     main.innerHTML=h;scrollTo(0,0);
   }
@@ -139,7 +160,7 @@ nav .mid.on{color:var(--acc)}
   document.getElementById('next').onclick=function(){setFollow(false);render(cur+1)};
   document.getElementById('mid').onclick=function(){setFollow(!follow);if(follow&&last)render(last-1)};
   // 글자 크기
-  var sizes=[18,21,24,28],si=1;try{si=+localStorage.getItem('mc-fs')||1}catch(e){}
+  var sizes=window.innerWidth>=700?[24,28,32,38]:[18,21,24,28],si=1;try{si=+localStorage.getItem('mc-fs')||1}catch(e){}
   function fs(){document.documentElement.style.setProperty('--fs',sizes[si]+'px')}fs();
   document.getElementById('fs').onclick=function(){si=(si+1)%sizes.length;fs();try{localStorage.setItem('mc-fs',si)}catch(e){}};
   // 연동
