@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1233">
+<title>정책 리터러시 · 사회자 시나리오</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 사회자용 휴대폰 시나리오: 안내 화면을 넘기면 같은 화면 멘트로 따라온다 */
+:root{--bg:#0b1233;--fg:#f2f4fb;--sub:#97a2c6;--line:#24305e;--acc:#7cc8f2;--cue:#ffcf6e}
+:root[data-theme="light"]{--bg:#f5f6fa;--fg:#111a3a;--sub:#5b6585;--line:#dde2ef;--acc:#1866b8;--cue:#a35d00}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f6fa;--fg:#111a3a;--sub:#5b6585;--line:#dde2ef;--acc:#1866b8;--cue:#a35d00}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--fg)}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header .no{font-size:28px;font-weight:900;color:var(--acc);font-variant-numeric:tabular-nums;min-width:2.2em}
+header .tt{flex:1;font-size:15px;font-weight:700;line-height:1.3}
+header .tt small{display:block;font-size:12px;color:var(--sub);font-weight:500}
+.dot{width:10px;height:10px;border-radius:50%;background:#c62828;flex:none}
+.dot.on{background:#2fbf71}
+.tg{border:1px solid var(--line);background:none;color:var(--sub);font:inherit;font-size:12px;padding:6px 8px;border-radius:6px}
+main{padding:18px 16px}
+.sec{font-size:12px;letter-spacing:.2em;color:var(--sub);margin-bottom:10px}
+.ln{font-size:var(--fs,21px);line-height:1.65;margin-bottom:16px;font-weight:500}
+.ln.cue{font-size:14px;color:var(--cue);font-weight:700;line-height:1.5}
+.ln.note{font-size:14px;color:var(--sub);line-height:1.5}
+.next{margin-top:28px;padding-top:14px;border-top:1px dashed var(--line);color:var(--sub);font-size:14px;line-height:1.5}
+.next b{color:var(--fg)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+nav button{font:inherit;font-size:16px;font-weight:700;padding:14px 0;border-radius:10px;border:1px solid var(--line);background:none;color:var(--fg)}
+nav .mid{font-size:13px;color:var(--sub);font-weight:600}
+nav .mid.on{color:var(--acc)}
+.foot{font-size:11px;color:var(--sub);text-align:center;margin-top:30px;opacity:.6}
+</style>
+</head>
+<body>
+<header>
+ <span class="no" id="no">1</span>
+ <span class="tt" id="tt"></span>
+ <button class="tg" id="fs" type="button" aria-label="글자 크기">가+</button>
+ <span class="dot" id="dot" title="연동 상태"></span>
+</header>
+<main id="main"></main>
+<nav>
+ <button type="button" id="prev">◀ 이전</button>
+ <button type="button" id="mid" class="mid on">화면 따라가기 켜짐</button>
+ <button type="button" id="next">다음 ▶</button>
+</nav>
+<script>
+(function(){
+  // 안내 화면(정책리터러시_연수안내.html)이 쪽을 넘길 때 보내는 화면 번호를 받는 통로.
+  // 오가는 내용은 화면 번호뿐이다.
+  var TOPIC='pl2026mca3c7e6522171068e', BASE='https://ntfy.sh/'+TOPIC;
+  // 화면별 시나리오: c=▶ 조작, s=○ 멘트, n=※ 참고
+  var P=[
+   {t:'표지',g:'1부 시작 전 안내',L:[
+    ['c','표지를 띄워 둔 채 등록. 09:30 무렵 시작'],
+    ['s','연수생 여러분께서는 자리를 정돈하여 주시기 바랍니다.'],
+    ['s','원활한 연수 진행을 위해 휴대전화는 무음 또는 진동으로 바꿔 주시기 바랍니다. 다만 출석 QR을 띄워야 하니 전원은 켜 두셔도 됩니다.'],
+    ['s','안녕하십니까. 이번 연수 운영을 맡은 경기도교육청율곡연수원 행정연수부 ○○○입니다. 바쁘신 연말에 먼 길 와 주셔서 감사합니다.'],
+    ['n','인사 후 함께하는 운영진을 짧게 소개해도 좋습니다.'],
+    ['s','2026 정책 리터러시 연수는 "정책을 읽는 힘, 현장을 움직이는 역량"을 주제로, 이틀 동안 경기교육의 핵심 정책을 읽고 학교 행정 현장으로 연결해 보는 시간으로 준비했습니다.']]},
+   {t:'연수를 시작합니다',g:'1부 시작 전 안내',L:[
+    ['s','오늘 순서를 안내해 드리겠습니다. 먼저 국민의례를 하고, 이어서 연수 전반에 대해 안내 말씀을 드린 뒤, 10시부터 첫 강의를 시작하겠습니다.'],
+    ['s','그럼 지금부터 연수를 시작하겠습니다. 먼저 국민의례를 하겠습니다.']]},
+   {t:'국기에 대한 경례 (안내)',g:'2부 국민의례',L:[
+    ['s','모두 자리에서 일어나 정면의 국기를 향해 주시기 바랍니다. 거동이 불편하신 분은 자리에 앉은 채로 예를 갖추어 주시기 바랍니다.'],
+    ['s','국기에 대하여, 경례!'],
+    ['c','바로 한 번 더 누름 → 경례곡·맹세문 재생(약 44초)']]},
+   {t:'국기에 대한 경례 (재생 중)',g:'2부 국민의례',L:[
+    ['c','재생 중. 끝나면 저절로 다음 화면'],
+    ['s','(끝나면) 바로.']]},
+   {t:'애국가 제창 (안내)',g:'2부 국민의례',L:[
+    ['s','다음은 애국가를 제창하겠습니다. 반주에 맞춰 1절을 힘차게 불러 주시기 바랍니다.'],
+    ['c','한 번 더 누름 → 애국가 영상(약 1분 9초). 돌아서서 함께 부름']]},
+   {t:'애국가 (영상 재생 중)',g:'2부 국민의례',L:[
+    ['c','재생 중. 끝나면 저절로 다음 화면']]},
+   {t:'순국선열과 호국영령에 대한 묵념 (안내)',g:'2부 국민의례',L:[
+    ['s','이어서 순국선열과 호국영령에 대한 묵념을 올리겠습니다. 일동, 묵념.'],
+    ['c','한 번 더 누름 → 묵념곡(약 1분 14초)']]},
+   {t:'묵념 (재생 중)',g:'2부 국민의례',L:[
+    ['c','재생 중. 끝나면 저절로 다음 화면'],
+    ['s','(끝나면) 바로. 모두 자리에 앉아 주시기 바랍니다.'],
+    ['n','재생 중 넘기면 바로 다음 화면으로 갑니다.']]},
+   {t:'연수 안내',g:'3부 연수 안내',L:[
+    ['s','이상으로 국민의례를 마치고, 이어서 연수 전반에 대해 안내해 드리겠습니다.']]},
+   {t:'연수 목적',g:'3부 연수 안내',L:[
+    ['s','이틀 동안 우리가 함께할 것은 세 가지입니다. 첫째, 정책의 취지와 수단, 방법을 읽어 내는 힘을 기르고, 둘째, 경기교육대전환의 비전과 핵심 정책을 체계적으로 이해하며, 셋째, 그 정책을 여러분의 행정 실무로 연결하는 것입니다.']]},
+   {t:'교육과정',g:'3부 연수 안내',L:[
+    ['s','강의는 정책 이해, 정책 연계, 미래 대응 순으로 구성했습니다. 정책 읽기와 경기교육대전환의 비전으로 큰 그림을 잡고, 폰 프리 스쿨·RAS·행정실의 역할로 핵심 정책과 행정을 잇고, 마지막으로 박태웅 녹서포럼 의장님의 명사 특강으로 AI 시대의 행정을 살펴봅니다.'],
+    ['s','강사님 상당수가 민선 6기 인수위원회에서 정책을 직접 설계하신 분들이니, 궁금한 점은 질의응답 시간에 마음껏 물어봐 주시기 바랍니다.']]},
+   {t:'연수 일정',g:'3부 연수 안내',L:[
+    ['s','오늘은 10시 첫 강의를 시작으로 17시 30분까지 세 강의가 있고, 점심은 12시, 저녁은 17시 30분부터 19시까지입니다.'],
+    ['s','내일은 9시부터 강의가 시작되고, 오후 명사 특강을 마친 뒤 사후 만족도 조사를 하고 귀가하시면 됩니다.'],
+    ['n','강의는 모두 2층 그랜드볼룸.']]},
+   {t:'출석 QR',g:'3부 연수 안내',L:[
+    ['s','출석은 종이가 아니라 여러분 휴대전화의 QR로 합니다. 지금 화면의 QR을 찍어 안내 페이지를 열어 주십시오.'],
+    ['s','처음 화면에 본인 휴대전화 번호 010 뒤 8자리를 입력하시면, 연수번호와 성명, 객실 호실, 그리고 출석 QR이 나옵니다. 한 번 입력하면 내 휴대전화에 계속 저장됩니다.'],
+    ['s','홈 화면에 추가해 두시면 이틀 동안 앱처럼 편하게 쓰실 수 있습니다. 일정·층별 안내·강의자료도 모두 이 페이지에 있습니다.'],
+    ['n','잠시 시간을 두고 다 열었는지 확인한 뒤 넘김.']]},
+   {t:'등록 시간',g:'3부 연수 안내',L:[
+    ['s','매 수업 시작 10분 전까지 등록을 마쳐 주십시오. 오늘 오후는 13시부터 13시 20분, 내일은 오전 8시부터 8시 50분, 오후 13시부터 13시 20분까지입니다.'],
+    ['s','총 12시간 중 90% 이상 참석해야 이수가 인정되니 유의해 주십시오.']]},
+   {t:'층별 안내',g:'3부 연수 안내',L:[
+    ['s','2층 그랜드볼룸은 등록과 강의 장소이고, 내일은 그랜드볼룸 옆에 짐 보관 장소를 마련합니다.'],
+    ['s','꼭 기억해 주실 점이 있습니다. 2층 화장실은 사용할 수 없습니다. 1층이나 3층 화장실을 이용해 주십시오.']]},
+   {t:'식사와 객실',g:'3부 연수 안내',L:[
+    ['s','식사는 모두 3층 장미·튤립실에서 합니다. 우리 연수생만 이용하는 전용 공간입니다.'],
+    ['s','객실은 1인 1실입니다. 객실키는 오늘 15시부터 1층 프런트에서 받을 수 있습니다. 수업이 끝난 직후에는 프런트가 혼잡할 수 있다는 점 참고해 주십시오.'],
+    ['s','내일은 수업 전에 1층 프런트에서 체크아웃하고 객실키를 반납해 주시고, 짐은 2층 그랜드볼룸 옆 짐 보관 장소에 두시면 됩니다.'],
+    ['s','주차 관련 문의, 연수 중 부득이하게 출차하셔야 할 때는 호텔 프런트(031-490-2000)로 문의해 주십시오.']]},
+   {t:'안전 안내',g:'3부 연수 안내',L:[
+    ['s','끝으로 안전 안내입니다. 객실과 강의장 주변의 비상 대피로와 자동심장충격기 위치를 미리 살펴 두시고, 계단과 욕실에서 미끄러지지 않도록 조심해 주십시오.'],
+    ['s','몸이 불편하거나 급한 일이 생기면 바로 운영 요원에게 알려 주십시오. 가까운 응급실과 긴급 연락처는 화면과 같습니다.'],
+    ['n','비상 대피로·AED 위치는 현장 확인 후 구두로 덧붙임.']]},
+   {t:'문의',g:'3부 연수 안내',L:[
+    ['s','연수 중 궁금한 점은 언제든 화면의 번호(031-950-0058)나 운영진에게 말씀해 주십시오.']]},
+   {t:'이제 첫 강의를 시작합니다',g:'마무리',L:[
+    ['s','이상으로 연수 안내를 마치겠습니다. 이틀 동안 정책을 읽는 힘과 현장을 움직이는 역량을 함께 키워 가는 시간이 되기를 바랍니다.'],
+    ['s','이어서 10시부터 첫 강의 ‘정책 읽기, 문서에서 현장으로’가 진행됩니다. 강의는 그로인 박승희 부사장님께서 진행해 주시겠습니다. 큰 박수로 맞아 주시기 바랍니다.'],
+    ['n','강사 약력은 덧붙여 읽기. 10:00 전에 끝나면 잠시 휴식 안내 후 시작.']]}
+  ];
+  var cur=0,follow=true,main=document.getElementById('main');
+  function esc(s){return s.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+  function render(i){
+    cur=Math.max(0,Math.min(P.length-1,i));var p=P[cur];
+    document.getElementById('no').textContent=cur+1;
+    document.getElementById('tt').innerHTML=esc(p.t)+'<small>'+esc(p.g)+' · '+(cur+1)+' / '+P.length+'</small>';
+    var h='';p.L.forEach(function(l){h+='<p class="ln'+(l[0]==='c'?' cue':l[0]==='n'?' note':'')+'">'+(l[0]==='c'?'▶ ':l[0]==='n'?'※ ':'○ ')+esc(l[1])+'</p>'});
+    var nx=P[cur+1];if(nx)h+='<p class="next">다음 화면 <b>'+(cur+2)+'. '+esc(nx.t)+'</b></p>';
+    h+='<p class="foot">Prompted by kidsreturn_79</p>';
+    main.innerHTML=h;scrollTo(0,0);
+  }
+  function setFollow(v){follow=v;var m=document.getElementById('mid');m.classList.toggle('on',v);m.textContent=v?'화면 따라가기 켜짐':'따라가기 꺼짐 (누르면 켜짐)'}
+  document.getElementById('prev').onclick=function(){setFollow(false);render(cur-1)};
+  document.getElementById('next').onclick=function(){setFollow(false);render(cur+1)};
+  document.getElementById('mid').onclick=function(){setFollow(!follow);if(follow&&last)render(last-1)};
+  // 글자 크기
+  var sizes=[18,21,24,28],si=1;try{si=+localStorage.getItem('mc-fs')||1}catch(e){}
+  function fs(){document.documentElement.style.setProperty('--fs',sizes[si]+'px')}fs();
+  document.getElementById('fs').onclick=function(){si=(si+1)%sizes.length;fs();try{localStorage.setItem('mc-fs',si)}catch(e){}};
+  // 연동
+  var last=0,lt=0,dot=document.getElementById('dot');
+  function got(n,t){t=t||0;if(t<lt)return;lt=t;n=parseInt(n,10);if(!(n>=1&&n<=P.length))return;last=n;if(follow)render(n-1)}
+  function catchup(){fetch(BASE+'/json?poll=1&since=12h').then(function(r){return r.text()}).then(function(t){var ls=t.trim().split('\n').filter(Boolean);for(var k=ls.length-1;k>=0;k--){try{var m=JSON.parse(ls[k]);if(m.event==='message'){got(m.message,m.time);break}}catch(e){}}}).catch(function(){})}
+  function listen(){
+    var es=new EventSource(BASE+'/sse');
+    es.onopen=function(){dot.classList.add('on')};
+    es.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.event==='message')got(m.message,m.time)}catch(x){}};
+    es.onerror=function(){dot.classList.remove('on')};
+  }
+  render(0);catchup();listen();
+  // 화면이 다시 켜지면 최신 화면으로
+  // 발표 중 휴대폰 화면이 꺼지지 않게(지원하는 브라우저만)
+  var wl=null;function wake(){try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}catch(e){}}
+  wake();document.addEventListener('visibilitychange',function(){if(!document.hidden){catchup();wake()}});
+})();
+</script>
+</body>
+</html>
