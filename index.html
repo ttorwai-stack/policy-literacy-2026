@@ -316,6 +316,7 @@ p{margin-bottom:12px}
 #attMsg{min-height:1.3em;margin:6px 0 0}
 #attMsg.err{color:#c62828}
 .attbk{margin:2px 0 0;text-align:center}
+.attrst{color:var(--muted);font-weight:600}
 .attbk a{color:var(--muted)}
 .attcard{text-align:center}
 .qrbox{width:min(62vw,230px);aspect-ratio:1;margin:0 auto 10px;background:#fff;padding:10px;border-radius:8px}
@@ -407,6 +408,7 @@ p{margin-bottom:12px}
    <div class="qrbox" id="attQr" role="img" aria-label="출석 QR 코드"></div>
    <p class="attwho"><b id="attNo"></b><span id="attName"></span></p>
    <p class="attroom">🛏 <span id="attRoom"></span></p>
+   <p class="small"><button type="button" class="lnk attrst" id="attReset">초기화</button></p>
   </div>
   <!-- 예비: QR이 안 나올 때 출석 QR 생성 사이트로. 주소는 script의 BACKUP_URL -->
   <p class="small attbk" id="attBk" hidden><a id="attBkLink" href="#" target="_blank" rel="noopener">QR이 안 나오면 여기서 받기 ↗</a></p>
@@ -2981,6 +2983,10 @@ var qrcode = function() {
       $('attCode').value='';attMsg('');showAtt(p);
     }).catch(function(){attMsg('출석코드를 다시 확인해 주세요.',true)})
     .then(function(){$('attGo').disabled=false});
+  });
+  $('attReset').addEventListener('click',function(){
+    try{localStorage.removeItem(ATT_KEY)}catch(_){}
+    $('attCard').hidden=true;$('attForm').hidden=false;$('attQr').innerHTML='';
   });
   try{var saved=JSON.parse(localStorage.getItem(ATT_KEY)||'null');if(saved&&saved.url)showAtt(saved)}catch(_){}
   // 사후 만족도 조사: SURVEY_OPEN(한국 시각)이 되면 1쪽의 QR 출석을 조사 링크로 바꾼다. ?now=2026-12-08T15:30 으로 시험
