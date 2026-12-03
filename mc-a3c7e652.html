@@ -143,16 +143,18 @@ nav .mid.on{color:var(--acc)}
   function fs(){document.documentElement.style.setProperty('--fs',sizes[si]+'px')}fs();
   document.getElementById('fs').onclick=function(){si=(si+1)%sizes.length;fs();try{localStorage.setItem('mc-fs',si)}catch(e){}};
   // 연동
-  var last=0,lt=0,dot=document.getElementById('dot');
+  var sseOn=false,last=0,lt=0,dot=document.getElementById('dot');
   function got(n,t){t=t||0;if(t<lt)return;lt=t;n=parseInt(n,10);if(!(n>=1&&n<=P.length))return;last=n;if(follow)render(n-1)}
-  function catchup(){fetch(BASE+'/json?poll=1&since=12h').then(function(r){return r.text()}).then(function(t){var ls=t.trim().split('\n').filter(Boolean);for(var k=ls.length-1;k>=0;k--){try{var m=JSON.parse(ls[k]);if(m.event==='message'){got(m.message,m.time);break}}catch(e){}}}).catch(function(){})}
+  function catchup(){fetch(BASE+'/json?poll=1&since=12h',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;dot.classList.add('on');return r.text()}).then(function(t){var ls=t.trim().split('\n').filter(Boolean);for(var k=ls.length-1;k>=0;k--){try{var m=JSON.parse(ls[k]);if(m.event==='message'){got(m.message,m.time);break}}catch(e){}}}).catch(function(){if(!sseOn)dot.classList.remove('on')})}
   function listen(){
     var es=new EventSource(BASE+'/sse');
-    es.onopen=function(){dot.classList.add('on')};
+    es.onopen=function(){sseOn=true;dot.classList.add('on')};
     es.onmessage=function(e){try{var m=JSON.parse(e.data);if(m.event==='message')got(m.message,m.time)}catch(x){}};
-    es.onerror=function(){dot.classList.remove('on')};
+    es.onerror=function(){sseOn=false};
   }
   render(0);catchup();listen();
+  // 실시간 연결이 막히는 망 대비: 6초마다 최신 번호를 직접 확인
+  setInterval(function(){if(!document.hidden)catchup()},6000);
   // 화면이 다시 켜지면 최신 화면으로
   // 발표 중 휴대폰 화면이 꺼지지 않게(지원하는 브라우저만)
   var wl=null;function wake(){try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}catch(e){}}
