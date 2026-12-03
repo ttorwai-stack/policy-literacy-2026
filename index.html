@@ -3006,6 +3006,15 @@ var qrcode = function() {
     if(SURVEY_URL){var a=document.getElementById('survLink');a.href=SURVEY_URL;a.hidden=false;document.getElementById('survOff').hidden=true}
   }
   survey();setInterval(survey,60000);
+  // 바깥 링크(지도·자료·설문 등)는 항상 새 창으로. 카카오톡 안 브라우저는 새 창을 무시하므로 바깥 브라우저로 넘긴다
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href^="http"]');
+    if(!a||a.target!=='_blank')return;
+    var ua=navigator.userAgent||'';
+    if(/KAKAOTALK/i.test(ua)){e.preventDefault();location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(a.href);return}
+    e.preventDefault();var w=window.open(a.href,'_blank');if(w){try{w.opener=null}catch(_){}}else location.href=a.href;
+  });
+
 
 
 // fade past items (KST). ?now=2026-10-22T14:00 for testing
