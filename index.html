@@ -400,7 +400,7 @@ p{margin-bottom:12px}
   </div>
   <!-- QR 출석: 출석코드(8자리)를 넣으면 이 폰에 개인 QR이 저장된다. 데이터는 코드로 잠김(작업도구/att_data.py) -->
   <form id="attForm" class="attform" autocomplete="off">
-   <label for="attCode">본인 <b>휴대전화 번호 8자리</b>(010 뒤)를 입력하세요</label>
+   <label for="attCode">본인 <b>휴대전화 번호 010 뒤 8자리</b>를 입력하세요</label>
    <div class="attin"><input id="attCode" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="00000000" aria-describedby="attMsg"><button class="btn" id="attGo" type="submit">QR 받기</button></div>
    <p class="small" id="attMsg" role="status"></p>
   </form>
@@ -2964,7 +2964,7 @@ var qrcode = function() {
   $('attForm').addEventListener('submit',function(e){
     e.preventDefault();
     var code=$('attCode').value.replace(/[^0-9]/g,'');
-    if(code.length!==8){attMsg('휴대전화 번호 8자리(010 뒤)를 입력하세요.',true);return}
+    if(code.length!==8){attMsg('휴대전화 번호 010 뒤 8자리를 입력하세요.',true);return}
     if(!(window.crypto&&crypto.subtle)){attMsg('이 브라우저에서는 열 수 없습니다. 크롬·사파리로 열어 주세요.',true);return}
     $('attGo').disabled=true;attMsg('확인 중…');
     var enc=new TextEncoder();
@@ -2981,7 +2981,7 @@ var qrcode = function() {
       var p=JSON.parse(new TextDecoder().decode(buf));
       try{localStorage.setItem(ATT_KEY,JSON.stringify(p))}catch(_){}
       $('attCode').value='';attMsg('');showAtt(p);
-    }).catch(function(){attMsg('휴대전화 번호를 다시 확인해 주세요.',true)})
+    }).catch(function(){attMsg('번호를 다시 확인해 주세요. 명단에 등록된 번호와 달라 QR을 찾지 못했습니다.',true)})
     .then(function(){$('attGo').disabled=false});
   });
   $('attReset').addEventListener('click',function(){
