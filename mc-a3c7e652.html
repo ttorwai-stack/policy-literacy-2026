@@ -24,6 +24,10 @@ header .tt small{display:block;font-size:12px;color:var(--sub);font-weight:500}
 .tg{border:1px solid var(--line);background:none;color:var(--sub);font:inherit;font-size:12px;padding:6px 8px;border-radius:6px}
 main{padding:18px 16px}
 .cols{display:block}
+main.sl{animation:inl .25s ease}
+main.sr{animation:inr .25s ease}
+@keyframes inl{from{opacity:.3;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes inr{from{opacity:.3;transform:translateX(-30px)}to{opacity:1;transform:none}}
 .pv{display:none}
 /* 패드: 가운데 정렬·글자 크게 */
 @media (min-width:700px){
@@ -158,6 +162,11 @@ nav .mid.on{color:var(--acc)}
   function setFollow(v){follow=v;var m=document.getElementById('mid');m.classList.toggle('on',v);m.textContent=v?'화면 따라가기 켜짐':'따라가기 꺼짐 (누르면 켜짐)'}
   document.getElementById('prev').onclick=function(){setFollow(false);render(cur-1)};
   document.getElementById('next').onclick=function(){setFollow(false);render(cur+1)};
+  // 휴대폰에서 좌우로 밀어 넘기기(왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전)
+  var sx=0,sy=0,st=0;
+  document.addEventListener('touchstart',function(e){if(e.target.closest('nav,header'))return;var t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+  document.addEventListener('touchend',function(e){if(!st)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;st=0;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){setFollow(false);var to=dx<0?cur+1:cur-1;if(to<0||to>=P.length)return;main.classList.remove('sl','sr');void main.offsetWidth;main.classList.add(dx<0?'sl':'sr');render(to)}},{passive:true});
   document.getElementById('mid').onclick=function(){setFollow(!follow);if(follow&&last)render(last-1)};
   // 글자 크기
   var sizes=window.innerWidth>=700?[24,28,32,38]:[18,21,24,28],si=1;try{si=+localStorage.getItem('mc-fs')||1}catch(e){}
