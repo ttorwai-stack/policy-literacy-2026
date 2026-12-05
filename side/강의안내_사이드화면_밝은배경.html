@@ -61,23 +61,30 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
  function at(r){return new Date(r[0]+'T'+r[2]+':00+09:00').getTime()}
  function esc(s){return s.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
  var $=function(i){return document.getElementById(i)},shown=-2;
- var man=null;
+ var man=null,brk=false,brkEnd=0,shownB=false;
+ // 쉬는 시간: 안내 화면 PC가 쉬는 시간을 띄우면(R·B끝시각) 다음 강의를 미리 보여 주고, 닫으면(X) 시간표대로.
+ function onSig(m){m=String(m);
+  if(m==='X'){if(brk){brk=false;man=null;tick()}return}
+  if(m==='R'||/^B\d+$/.test(m)){var e=m==='R'?now()+10*60e3:parseInt(m.slice(1),10)*1000,k=-1;for(var j=0;j<L.length;j++)if(at(L[j])>=e-10*60e3){k=j;break}if(k<0)return;brk=true;brkEnd=m==='R'?0:e;man=k;tick()}}
+ var ST='';if(ST){try{var es=new EventSource('https://ntfy.sh/'+ST+'/sse');es.onmessage=function(e){try{var d=JSON.parse(e.data);if(d.event==='message')onSig(d.message)}catch(x){}}}catch(x){}}
+ try{new BroadcastChannel('pl-side').onmessage=function(e){onSig(e.data)}}catch(x){}
  function fitT(){var t=$('ttl'),f=8.4;t.style.fontSize=f+'rem';while(t.scrollWidth>t.clientWidth+1&&f>3){f-=.1;t.style.fontSize=f+'rem'}}
  function fit(){document.documentElement.style.fontSize=Math.min(innerWidth/130,innerHeight/90)+'px';if($('ttl').textContent)fitT()}
  var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},1500)}
- function go(d){var b=man===null?idx(now()):man;man=Math.max(0,Math.min(L.length-1,b+d));tick();toast('수동 '+(man+1)+' / '+L.length+'  ·  Home 키: 자동')}
+ function go(d){brk=false;var b=man===null?idx(now()):man;man=Math.max(0,Math.min(L.length-1,b+d));tick();toast('수동 '+(man+1)+' / '+L.length+'  ·  Home 키: 자동')}
  function idx(t){var k=0;for(var i=0;i<L.length;i++)if(t>=at(L[i])-LEAD)k=i;return k}
  function paint(i){
   var r=L[i],n=L[i+1];
-  $('when').innerHTML=(r[7]?'<span class="tag">'+esc(r[7])+'</span>':'')+r[1]+' · '+r[2]+' ~ '+r[3];
+  $('when').innerHTML=(brk?'<span class="tag">쉬는 시간 뒤</span>':r[7]?'<span class="tag">'+esc(r[7])+'</span>':'')+r[1]+' · '+r[2]+' ~ '+r[3];
   $('ttl').textContent=r[4];fitT();
   $('who').innerHTML='<b>'+esc(r[6])+'</b><span>'+esc(r[5])+'</span>';
   $('nxt').innerHTML=n?'다음'+'<b>'+(n[0]!==r[0]?n[1]+' ':'')+n[2]+'</b>'+esc(n[4])+' · '+esc(n[6]):'';
  }
  function tick(){
-  var i=man===null?idx(now()):man;if(i===shown)return;
+  if(brk&&brkEnd&&now()>brkEnd+120e3){brk=false;man=null;shown=-3}
+  var i=man===null?idx(now()):man;if(i===shown&&brk===shownB)return;shownB=brk;
   var c=$('card'),x=$('nxt');
-  if(shown<0){paint(i);shown=i;return}
+  if(shown===-2){paint(i);shown=i;return}
   shown=i;c.classList.add('out');x.classList.add('out');
   setTimeout(function(){paint(i);c.classList.remove('out');c.classList.add('in');x.classList.remove('out');void c.offsetWidth;c.classList.remove('in')},1300);
  }
@@ -87,7 +94,7 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
  addEventListener('keydown',function(e){var k=e.key;
   if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(1);return}
   if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(-1);return}
-  if(k==='Home'||k==='Escape'&&!document.fullscreenElement){man=null;tick();toast('자동 (시간표대로)');return}
+  if(k==='Home'||k==='Escape'&&!document.fullscreenElement){man=null;brk=false;tick();toast('자동 (시간표대로)');return}
   if(e.key==='f'||e.key==='F'){if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()}});
 })();
 </script>

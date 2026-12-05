@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>쉬는 시간 음악</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#p{width:100%;height:100%}</style></head>
+<body><div id="p"></div>
+<script>
+// 안내 화면(쉬는 시간)에 숨겨 넣는 음악 재생기. ?v=영상ID 또는 ?list=재생목록ID, &vol=0~100
+var q=new URLSearchParams(location.search),V=q.get('v')||'jfKfPfyJRdk',LIST=q.get('list'),VOL=+(q.get('vol')||60),pl,ft;
+function fade(to,ms,cb){clearInterval(ft);if(!pl||!pl.getVolume){cb&&cb();return}var from=pl.getVolume(),t0=Date.now();ft=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms);pl.setVolume(Math.round(from+(to-from)*k));if(k>=1){clearInterval(ft);cb&&cb()}},80)}
+function onYouTubeIframeAPIReady(){var pv={autoplay:1,controls:0,rel:0,playsinline:1};if(LIST){pv.listType='playlist';pv.list=LIST;pv.loop=1}
+ pl=new YT.Player('p',{videoId:LIST?undefined:V,playerVars:pv,events:{onReady:function(e){e.target.setVolume(0);e.target.playVideo();fade(VOL,3000)},
+ onStateChange:function(e){if(e.data===0&&!LIST){e.target.seekTo(0);e.target.playVideo()}}}})}
+addEventListener('message',function(e){if(e.data==='fade')fade(0,2500,function(){pl&&pl.pauseVideo&&pl.pauseVideo()});if(e.data==='play'&&pl){pl.playVideo();fade(VOL,2000)}});
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body></html>

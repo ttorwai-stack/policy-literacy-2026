@@ -57,16 +57,34 @@ nav button{font:inherit;font-size:16px;font-weight:700;padding:14px 0;border-rad
 nav .mid{font-size:13px;color:var(--sub);font-weight:600}
 nav .mid.on{color:var(--acc)}
 .foot{font-size:11px;color:var(--sub);text-align:center;margin-top:30px;opacity:.6}
+/* 쉬는 시간 조종(조종 코드 넣은 휴대폰만) */
+#brkb{display:none}#brkb.show{display:inline-block}#brkb.on{color:var(--acc);border-color:var(--acc)}
+#bp{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:16px 16px 14px;display:none}
+#bp.on{display:block}
+#bp .bh{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+#bp .bh b{font-size:15px}#bp .bh span{font-size:13px;color:var(--sub)}
+#bp .cd{font-size:44px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--acc);margin-left:auto}
+#bp .row{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;margin-bottom:8px}
+#bp button{font:inherit;font-size:16px;font-weight:700;padding:14px 0;border-radius:10px;border:1px solid var(--line);background:none;color:var(--fg)}
+#bp .go{background:var(--acc);border-color:var(--acc);color:var(--bg);font-size:18px}
+#bp .end{width:100%;color:var(--sub);font-size:14px;padding:11px 0}
+@media (min-width:700px){#bp>div{max-width:520px;margin:0 auto}}
 </style>
 </head>
 <body>
 <header>
  <span class="no" id="no">1</span>
  <span class="tt" id="tt"></span>
+ <button class="tg" id="brkb" type="button">쉬는 시간</button>
  <button class="tg" id="fs" type="button" aria-label="글자 크기">가+</button>
  <span class="dot" id="dot" title="연동 상태"></span>
 </header>
 <main id="main"></main>
+<div id="bp"><div>
+ <p class="bh"><b id="bpT">쉬는 시간 화면을 띄웠습니다</b><span id="bpS">안내 멘트 뒤 시작</span><span class="cd" id="bpC">10:00</span></p>
+ <div class="row" id="bpR"><button type="button" id="bm">−1</button><button type="button" class="go" id="bgo">▶ 10분 시작</button><button type="button" id="bpl">+1</button></div>
+ <button type="button" class="end" id="bend">쉬는 시간 화면 닫기</button>
+</div></div>
 <nav>
  <button type="button" id="prev">◀ 이전</button>
  <button type="button" id="mid" class="mid on">화면 따라가기 켜짐</button>
@@ -195,9 +213,28 @@ nav .mid.on{color:var(--acc)}
     h+='<p class="foot">Prompted by kidsreturn_79</p>';
     main.innerHTML=h;scrollTo(0,0);
   }
-  function setFollow(v){follow=v;var m=document.getElementById('mid');m.classList.toggle('on',v);m.textContent=CTL?(v?'슬라이드 조종 켜짐':'조종 꺼짐 (누르면 켜짐)'):(v?'화면 따라가기 켜짐':'따라가기 꺼짐 (누르면 켜짐)')}
+  function setFollow(v){follow=v;var bb=document.getElementById('brkb');if(bb)bb.classList.toggle('show',!!CTL);var m=document.getElementById('mid');m.classList.toggle('on',v);m.textContent=CTL?(v?'슬라이드 조종 켜짐':'조종 꺼짐 (누르면 켜짐)'):(v?'화면 따라가기 켜짐':'따라가기 꺼짐 (누르면 켜짐)')}
   // 연동이 켜져 있으면 휴대폰에서 넘길 때 행사장 안내 화면도 같은 번호로 넘어감
-  function go(to){if(to<0||to>=P.length)return false;if(!CTL)setFollow(false);render(to);if(follow&&CTL){try{fetch(CTL,{method:'POST',body:DEV+':'+(to+1),keepalive:true}).catch(function(){})}catch(e){}}return true}
+  function go(to){if(to<0||to>=P.length)return false;if(typeof bpClose==='function'&&document.getElementById('bp').classList.contains('on'))bpClose(false);if(!CTL)setFollow(false);render(to);if(follow&&CTL){try{fetch(CTL,{method:'POST',body:DEV+':'+(to+1),keepalive:true}).catch(function(){})}catch(e){}}return true}
+
+  // 쉬는 시간: 버튼 → 안내 화면에 쉬는 시간 화면(R) → ▶ 시작(B끝시각) 카운트다운·음악 → 닫기(X)
+  var BM=10,BEND=0,bT=null;
+  function sig(m){if(!CTL)return;try{fetch(CTL,{method:'POST',body:DEV+':'+m,keepalive:true}).catch(function(){})}catch(e){}}
+  function hm(t){var d=new Date(t),h=d.getHours(),m=d.getMinutes();return(h<12?'오전 ':'오후 ')+((h+11)%12+1)+':'+('0'+m).slice(-2)}
+  function bpDraw(){var r=BEND?Math.max(0,Math.round((BEND-Date.now())/1000)):BM*60;
+    document.getElementById('bpC').textContent=Math.floor(r/60)+':'+('0'+r%60).slice(-2);
+    document.getElementById('bpR').style.display=BEND?'none':'';
+    document.getElementById('bgo').textContent='▶ '+BM+'분 시작';
+    document.getElementById('bpT').textContent=BEND?(r?'쉬는 시간 진행 중':'쉬는 시간 끝'):'쉬는 시간 화면을 띄웠습니다';
+    document.getElementById('bpS').textContent=BEND?hm(BEND)+'까지':'안내 멘트 뒤 시작';
+    document.getElementById('bend').textContent=BEND?'쉬는 시간 끝내기 (화면 닫기)':'쉬는 시간 화면 닫기'}
+  function bpOpen(){document.getElementById('bp').classList.add('on');document.getElementById('brkb').classList.add('on');BEND=0;BM=10;bpDraw();sig('R')}
+  function bpClose(send){document.getElementById('bp').classList.remove('on');document.getElementById('brkb').classList.remove('on');BEND=0;clearInterval(bT);if(send)sig('X')}
+  document.getElementById('brkb').onclick=function(){document.getElementById('bp').classList.contains('on')?bpClose(true):bpOpen()};
+  document.getElementById('bm').onclick=function(){if(BM>1){BM--;bpDraw()}};
+  document.getElementById('bpl').onclick=function(){if(BM<30){BM++;bpDraw()}};
+  document.getElementById('bgo').onclick=function(){BEND=Date.now()+BM*60e3;sig('B'+Math.round(BEND/1000));clearInterval(bT);bT=setInterval(bpDraw,500);bpDraw()};
+  document.getElementById('bend').onclick=function(){bpClose(true)};
   document.getElementById('prev').onclick=function(){go(cur-1)};
   document.getElementById('next').onclick=function(){go(cur+1)};
   // 휴대폰에서 좌우로 밀어 넘기기(왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전)
