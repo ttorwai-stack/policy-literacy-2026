@@ -3,13 +3,25 @@
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#p{width:100%;height:100%}</style></head>
 <body><div id="p"></div>
 <script>
-// 안내 화면(쉬는 시간)에 숨겨 넣는 음악 재생기. ?v=영상ID 또는 ?list=재생목록ID, &vol=0~100
-var q=new URLSearchParams(location.search),V=q.get('v')||'jfKfPfyJRdk',LIST=q.get('list'),VOL=+(q.get('vol')||60),pl,ft;
+// 안내 화면(쉬는 시간)에 넣는 음악 재생기.
+// ?ids=영상ID1,영상ID2,...(미리 정한 순서) &i=시작 순번(0부터) &fb=목록이 끝난 뒤 이어 틀 영상ID &vol=0~100
+// 곡이 바뀔 때마다 부모 창에 지금 순번을 알려 다음 쉬는 시간에 이어서 틀게 함.
+var q=new URLSearchParams(location.search),IDS=(q.get('ids')||q.get('v')||'').split(',').filter(Boolean),I=+(q.get('i')||0),FB=q.get('fb')||'jfKfPfyJRdk',VOL=+(q.get('vol')||60),pl,ft,onFb=false;
+if(!IDS.length){IDS=[FB];onFb=true}
+if(I>=IDS.length){IDS=[FB];I=0;onFb=true}
 function fade(to,ms,cb){clearInterval(ft);if(!pl||!pl.getVolume){cb&&cb();return}var from=pl.getVolume(),t0=Date.now();ft=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms);pl.setVolume(Math.round(from+(to-from)*k));if(k>=1){clearInterval(ft);cb&&cb()}},80)}
-function onYouTubeIframeAPIReady(){var pv={autoplay:1,controls:0,rel:0,playsinline:1};if(LIST){pv.listType='playlist';pv.list=LIST;pv.loop=1}
- pl=new YT.Player('p',{videoId:LIST?undefined:V,playerVars:pv,events:{onReady:function(e){e.target.setVolume(0);e.target.playVideo();fade(VOL,3000)},
- onStateChange:function(e){if(e.data===0&&!LIST){e.target.seekTo(0);e.target.playVideo()}}}})}
-addEventListener('message',function(e){if(e.data==='fade')fade(0,2500,function(){pl&&pl.pauseVideo&&pl.pauseVideo()});if(e.data==='play'&&pl){pl.playVideo();fade(VOL,2000)}});
+function tell(i){try{parent.postMessage({plSong:onFb?-1:i},'*')}catch(e){}}
+var cur=I;
+function play(i){cur=i;pl.loadVideoById(IDS[i]);tell(i)}
+function onYouTubeIframeAPIReady(){
+ pl=new YT.Player('p',{videoId:IDS[I],playerVars:{autoplay:1,controls:0,rel:0,playsinline:1},events:{
+  onReady:function(e){e.target.setVolume(0);e.target.playVideo();fade(VOL,3000);tell(I)},
+  onStateChange:function(e){if(e.data!==0)return;
+   if(cur+1<IDS.length)play(cur+1);
+   else if(!onFb){onFb=true;IDS=[FB];tell(-1);play(0)}   // 정해 둔 목록이 끝나면 이어 틀기
+   else{e.target.seekTo(0);e.target.playVideo()}},
+  onError:function(){if(cur+1<IDS.length)play(cur+1);else if(!onFb){onFb=true;IDS=[FB];tell(-1);play(0)}}}})}
+addEventListener('message',function(e){if(e.data==='fade')fade(0,2500,function(){pl&&pl.pauseVideo&&pl.pauseVideo()})});
 </script>
 <script src="https://www.youtube.com/iframe_api"></script>
 </body></html>

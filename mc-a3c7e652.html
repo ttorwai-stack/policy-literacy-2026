@@ -67,6 +67,8 @@ nav .mid.on{color:var(--acc)}
 #bp .row{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;margin-bottom:8px}
 #bp button{font:inherit;font-size:16px;font-weight:700;padding:14px 0;border-radius:10px;border:1px solid var(--line);background:none;color:var(--fg)}
 #bp .go{background:var(--acc);border-color:var(--acc);color:var(--bg);font-size:18px}
+#bp .row2{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-bottom:8px}
+#bp input[type=time]{font:inherit;font-size:18px;font-weight:700;padding:10px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--fg);text-align:center;min-width:0}
 #bp .end{width:100%;color:var(--sub);font-size:14px;padding:11px 0}
 @media (min-width:700px){#bp>div{max-width:520px;margin:0 auto}}
 </style>
@@ -83,6 +85,7 @@ nav .mid.on{color:var(--acc)}
 <div id="bp"><div>
  <p class="bh"><b id="bpT">쉬는 시간 화면을 띄웠습니다</b><span id="bpS">안내 멘트 뒤 시작</span><span class="cd" id="bpC">10:00</span></p>
  <div class="row" id="bpR"><button type="button" id="bm">−1</button><button type="button" class="go" id="bgo">▶ 10분 시작</button><button type="button" id="bpl">+1</button></div>
+ <div class="row2" id="bpR2"><input type="time" id="btm" aria-label="끝나는 시각"><button type="button" id="bto">▶ 이 시각까지</button></div>
  <button type="button" class="end" id="bend">쉬는 시간 화면 닫기</button>
 </div></div>
 <nav>
@@ -223,17 +226,20 @@ nav .mid.on{color:var(--acc)}
   function hm(t){var d=new Date(t),h=d.getHours(),m=d.getMinutes();return(h<12?'오전 ':'오후 ')+((h+11)%12+1)+':'+('0'+m).slice(-2)}
   function bpDraw(){var r=BEND?Math.max(0,Math.round((BEND-Date.now())/1000)):BM*60;
     document.getElementById('bpC').textContent=Math.floor(r/60)+':'+('0'+r%60).slice(-2);
-    document.getElementById('bpR').style.display=BEND?'none':'';
+    document.getElementById('bpR').style.display=BEND?'none':'';document.getElementById('bpR2').style.display=BEND?'none':'';
     document.getElementById('bgo').textContent='▶ '+BM+'분 시작';
     document.getElementById('bpT').textContent=BEND?(r?'쉬는 시간 진행 중':'쉬는 시간 끝'):'쉬는 시간 화면을 띄웠습니다';
     document.getElementById('bpS').textContent=BEND?hm(BEND)+'까지':'안내 멘트 뒤 시작';
     document.getElementById('bend').textContent=BEND?'쉬는 시간 끝내기 (화면 닫기)':'쉬는 시간 화면 닫기'}
-  function bpOpen(){document.getElementById('bp').classList.add('on');document.getElementById('brkb').classList.add('on');BEND=0;BM=10;bpDraw();sig('R')}
+  function bpDefT(){var d=new Date(Date.now()+8*60e3),m=d.getMinutes();m=m<=30?30:60;d.setMinutes(m,0,0);document.getElementById('btm').value=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+  function bpStart(end){BEND=end;sig('B'+Math.round(BEND/1000));clearInterval(bT);bT=setInterval(bpDraw,500);bpDraw()}
+  function bpOpen(){document.getElementById('bp').classList.add('on');document.getElementById('brkb').classList.add('on');BEND=0;BM=10;bpDefT();bpDraw();sig('R')}
   function bpClose(send){document.getElementById('bp').classList.remove('on');document.getElementById('brkb').classList.remove('on');BEND=0;clearInterval(bT);if(send)sig('X')}
   document.getElementById('brkb').onclick=function(){document.getElementById('bp').classList.contains('on')?bpClose(true):bpOpen()};
   document.getElementById('bm').onclick=function(){if(BM>1){BM--;bpDraw()}};
   document.getElementById('bpl').onclick=function(){if(BM<30){BM++;bpDraw()}};
-  document.getElementById('bgo').onclick=function(){BEND=Date.now()+BM*60e3;sig('B'+Math.round(BEND/1000));clearInterval(bT);bT=setInterval(bpDraw,500);bpDraw()};
+  document.getElementById('bgo').onclick=function(){bpStart(Date.now()+BM*60e3)};
+  document.getElementById('bto').onclick=function(){var v=document.getElementById('btm').value;if(!v)return;var d=new Date(),h=+v.slice(0,2),m=+v.slice(3,5);d.setHours(h,m,0,0);if(d.getTime()<=Date.now()+30e3){alert('지금보다 늦은 시각을 넣어 주세요');return}bpStart(d.getTime())};
   document.getElementById('bend').onclick=function(){bpClose(true)};
   document.getElementById('prev').onclick=function(){go(cur-1)};
   document.getElementById('next').onclick=function(){go(cur+1)};
