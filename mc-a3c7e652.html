@@ -71,21 +71,29 @@ nav .mid.on{color:var(--acc)}
 #bp input[type=time]{font:inherit;font-size:18px;font-weight:700;padding:10px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--fg);text-align:center;min-width:0}
 #bp .end{width:100%;color:var(--sub);font-size:14px;padding:11px 0}
 @media (min-width:700px){#bp>div{max-width:520px;margin:0 auto}}
+/* 잘못 누름 방지: 길게 눌러야 실행(누르는 동안 채워짐) */
+.hold{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.hold::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:currentColor;opacity:.22;pointer-events:none}
+.hold.ing::after{width:100%;transition:width .8s linear}
+#bp .hint{font-size:12px;color:var(--sub);text-align:center;margin:-2px 0 8px}
+#bp .undo{width:100%;margin-bottom:8px;border-color:var(--cue);color:var(--cue)}
 </style>
 </head>
 <body>
 <header>
  <span class="no" id="no">1</span>
  <span class="tt" id="tt"></span>
- <button class="tg" id="brkb" type="button">쉬는 시간</button>
+ <button class="tg hold" id="brkb" type="button" title="길게 누르기">쉬는 시간</button>
  <button class="tg" id="fs" type="button" aria-label="글자 크기">가+</button>
  <span class="dot" id="dot" title="연동 상태"></span>
 </header>
 <main id="main"></main>
 <div id="bp"><div>
  <p class="bh"><b id="bpT">쉬는 시간 화면을 띄웠습니다</b><span id="bpS">안내 멘트 뒤 시작</span><span class="cd" id="bpC">10:00</span></p>
- <div class="row" id="bpR"><button type="button" id="bm">−1</button><button type="button" class="go" id="bgo">▶ 10분 시작</button><button type="button" id="bpl">+1</button></div>
- <div class="row2" id="bpR2"><input type="time" id="btm" aria-label="끝나는 시각"><button type="button" id="bto">▶ 이 시각까지</button></div>
+ <div class="row" id="bpR"><button type="button" id="bm">−1</button><button type="button" class="go hold" id="bgo">▶ 10분 시작</button><button type="button" id="bpl">+1</button></div>
+ <div class="row2" id="bpR2"><input type="time" id="btm" aria-label="끝나는 시각"><button type="button" class="hold" id="bto">▶ 이 시각까지</button></div>
+ <p class="hint" id="bpH">시작 버튼은 꾹 길게 누르세요</p>
+ <button type="button" class="undo" id="bun" hidden>되돌리기 (음악 끄고 대기로)</button>
  <button type="button" class="end" id="bend">쉬는 시간 화면 닫기</button>
 </div></div>
 <nav>
@@ -226,21 +234,28 @@ nav .mid.on{color:var(--acc)}
   function hm(t){var d=new Date(t),h=d.getHours(),m=d.getMinutes();return(h<12?'오전 ':'오후 ')+((h+11)%12+1)+':'+('0'+m).slice(-2)}
   function bpDraw(){var r=BEND?Math.max(0,Math.round((BEND-Date.now())/1000)):BM*60;
     document.getElementById('bpC').textContent=Math.floor(r/60)+':'+('0'+r%60).slice(-2);
-    document.getElementById('bpR').style.display=BEND?'none':'';document.getElementById('bpR2').style.display=BEND?'none':'';
+    document.getElementById('bpR').style.display=BEND?'none':'';document.getElementById('bpR2').style.display=BEND?'none':'';document.getElementById('bpH').style.display=BEND?'none':'';
     document.getElementById('bgo').textContent='▶ '+BM+'분 시작';
     document.getElementById('bpT').textContent=BEND?(r?'쉬는 시간 진행 중':'쉬는 시간 끝'):'쉬는 시간 화면을 띄웠습니다';
     document.getElementById('bpS').textContent=BEND?hm(BEND)+'까지':'안내 멘트 뒤 시작';
     document.getElementById('bend').textContent=BEND?'쉬는 시간 끝내기 (화면 닫기)':'쉬는 시간 화면 닫기'}
   function bpDefT(){var d=new Date(Date.now()+8*60e3),m=d.getMinutes();m=m<=30?30:60;d.setMinutes(m,0,0);document.getElementById('btm').value=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
-  function bpStart(end){BEND=end;sig('B'+Math.round(BEND/1000));clearInterval(bT);bT=setInterval(bpDraw,500);bpDraw()}
+  var unT=null;function bpStart(end){var u=document.getElementById('bun');u.hidden=false;clearTimeout(unT);unT=setTimeout(function(){u.hidden=true},10000);BEND=end;sig('B'+Math.round(BEND/1000));clearInterval(bT);bT=setInterval(bpDraw,500);bpDraw()}
   function bpOpen(){document.getElementById('bp').classList.add('on');document.getElementById('brkb').classList.add('on');BEND=0;BM=10;bpDefT();bpDraw();sig('R')}
-  function bpClose(send){document.getElementById('bp').classList.remove('on');document.getElementById('brkb').classList.remove('on');BEND=0;clearInterval(bT);if(send)sig('X')}
-  document.getElementById('brkb').onclick=function(){document.getElementById('bp').classList.contains('on')?bpClose(true):bpOpen()};
+  function bpClose(send){document.getElementById('bun').hidden=true;document.getElementById('bp').classList.remove('on');document.getElementById('brkb').classList.remove('on');BEND=0;clearInterval(bT);if(send)sig('X')}
+
+  // 길게 눌러야 실행(0.8초). 잘못 스친 터치로 쉬는 시간·음악이 켜지지 않게.
+  function hold(el,fn){var t=null;function go(e){if(t)return;el.classList.add('ing');t=setTimeout(function(){t=null;el.classList.remove('ing');try{navigator.vibrate&&navigator.vibrate(40)}catch(x){}fn()},800)}
+    function no(){if(t){clearTimeout(t);t=null}el.classList.remove('ing')}
+    el.addEventListener('pointerdown',go);['pointerup','pointerleave','pointercancel'].forEach(function(k){el.addEventListener(k,no)});el.addEventListener('contextmenu',function(e){e.preventDefault()});el.onclick=null}
+  var opT=0;hold(document.getElementById('brkb'),function(){if(!document.getElementById('bp').classList.contains('on')){opT=Date.now();bpOpen()}});
+  document.getElementById('brkb').addEventListener('click',function(){if(Date.now()-opT>1500&&document.getElementById('bp').classList.contains('on'))bpClose(true)});
   document.getElementById('bm').onclick=function(){if(BM>1){BM--;bpDraw()}};
   document.getElementById('bpl').onclick=function(){if(BM<30){BM++;bpDraw()}};
-  document.getElementById('bgo').onclick=function(){bpStart(Date.now()+BM*60e3)};
-  document.getElementById('bto').onclick=function(){var v=document.getElementById('btm').value;if(!v)return;var d=new Date(),h=+v.slice(0,2),m=+v.slice(3,5);d.setHours(h,m,0,0);if(d.getTime()<=Date.now()+30e3){alert('지금보다 늦은 시각을 넣어 주세요');return}bpStart(d.getTime())};
+  hold(document.getElementById('bgo'),function(){bpStart(Date.now()+BM*60e3)});
+  hold(document.getElementById('bto'),function(){var v=document.getElementById('btm').value;if(!v)return;var d=new Date(),h=+v.slice(0,2),m=+v.slice(3,5);d.setHours(h,m,0,0);if(d.getTime()<=Date.now()+30e3){alert('지금보다 늦은 시각을 넣어 주세요');return}bpStart(d.getTime())});
   document.getElementById('bend').onclick=function(){bpClose(true)};
+  document.getElementById('bun').onclick=function(){this.hidden=true;BEND=0;clearInterval(bT);sig('R');bpDraw()};
   document.getElementById('prev').onclick=function(){go(cur-1)};
   document.getElementById('next').onclick=function(){go(cur+1)};
   // 휴대폰에서 좌우로 밀어 넘기기(왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전)
