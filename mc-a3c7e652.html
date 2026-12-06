@@ -80,7 +80,7 @@ nav .mid.on{color:var(--acc)}
 .hold{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .hold::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:currentColor;opacity:.22;pointer-events:none}
 .hold.ing::after{width:100%;transition:width .8s linear}
-#bp .hint{font-size:12px;color:var(--sub);text-align:center;margin:-2px 0 8px}
+#bp .arow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}#bp .arow button{font-size:15px;padding:12px 0}#bp .mrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}#bp .mrow button{font-size:15px;padding:12px 0}#bp .hint{font-size:12px;color:var(--sub);text-align:center;margin:-2px 0 8px}
 #bp .undo{width:100%;margin-bottom:8px;border-color:var(--cue);color:var(--cue)}
 </style>
 </head>
@@ -99,6 +99,8 @@ nav .mid.on{color:var(--acc)}
  <div class="row" id="bpR"><button type="button" id="bm">−1</button><button type="button" class="go hold" id="bgo">▶ 10분 시작</button><button type="button" id="bpl">+1</button></div>
  <div class="row2" id="bpR2"><input type="time" id="btm" aria-label="끝나는 시각"><button type="button" class="hold" id="bto">▶ 이 시각까지</button></div>
  <p class="hint" id="bpH">시작을 꾹 누르면 그때 화면에 쉬는 시간과 음악이 나옵니다</p>
+ <div class="arow" id="bpA"><button type="button" data-a="-5">−5분</button><button type="button" data-a="-1">−1분</button><button type="button" data-a="1">+1분</button><button type="button" data-a="5">+5분</button></div>
+ <div class="mrow" id="bpM"><button type="button" data-m="prev">⏮ 이전 곡</button><button type="button" data-m="next">다음 곡 ⏭</button><button type="button" data-m="list">다른 목록</button><button type="button" data-m="tog">음악 끄기·켜기</button></div>
  <button type="button" class="undo" id="bun" hidden>되돌리기 (화면·음악 끄고 설정으로)</button>
  <button type="button" class="end" id="bend">쉬는 시간 화면 닫기</button>
 </div></div>
@@ -107,7 +109,7 @@ nav .mid.on{color:var(--acc)}
  <button type="button" id="mid" class="mid on">화면 따라가기 켜짐</button>
  <button type="button" id="next">다음 ▶</button>
 </nav>
-<script>/*PLVER*/(function(){var V='1207.012356',B='';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
+<script>/*PLVER*/(function(){var V='1207.012625',B='';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
 <script>
 (function(){
   // 안내 화면(정책리터러시_연수안내.html)이 쪽을 넘길 때 보내는 화면 번호를 받는 통로.
@@ -245,7 +247,7 @@ nav .mid.on{color:var(--acc)}
   function bpDraw(){var r=BEND?Math.max(0,Math.round((BEND-Date.now())/1000)):KIND==='L'?Math.max(0,Math.round((tEnd()-Date.now())/1000)):BM*60;
     if(BEND&&Date.now()>BEND+5000){bpClose(true);return}
     document.getElementById('bpC').textContent=(r>=3600?Math.floor(r/3600)+':'+('0'+Math.floor(r%3600/60)).slice(-2):Math.floor(r/60))+':'+('0'+r%60).slice(-2);
-    document.getElementById('bpR').style.display=BEND||KIND==='L'?'none':'';document.getElementById('bto').classList.toggle('go',KIND==='L'||SC);document.getElementById('bgo').classList.toggle('go',!SC);document.getElementById('bpR2').style.display=BEND?'none':'';document.getElementById('bpH').style.display=BEND?'none':'';
+    document.getElementById('bpR').style.display=BEND||KIND==='L'?'none':'';document.getElementById('bto').classList.toggle('go',KIND==='L'||SC);document.getElementById('bgo').classList.toggle('go',!SC);document.getElementById('bpR2').style.display=BEND?'none':'';document.getElementById('bpM').style.display=BEND?'':'none';document.getElementById('bpA').style.display=BEND?'':'none';document.getElementById('bpH').style.display=BEND?'none':'';
     document.getElementById('bgo').textContent='▶ '+BM+'분 시작';
     document.getElementById('bpT').textContent=BEND?(r?knm()+' 진행 중':knm()+' 끝'):knm()+' 설정';document.querySelector('#bp .kd').style.display=BEND?'none':'';document.getElementById('kR').classList.toggle('on',KIND==='R');document.getElementById('kL').classList.toggle('on',KIND==='L');
     document.getElementById('bpS').textContent=BEND?hm(BEND)+'까지':'아직 화면에 안 뜸';
@@ -271,6 +273,8 @@ nav .mid.on{color:var(--acc)}
   hold(document.getElementById('bgo'),function(){bpStart(Date.now()+BM*60e3)});
   document.getElementById('btm').addEventListener('change',function(){bpDraw()});
   hold(document.getElementById('bto'),function(){var v=document.getElementById('btm').value;if(!v)return;var d=new Date(),h=+v.slice(0,2),m=+v.slice(3,5);d.setHours(h,m,0,0);if(d.getTime()<=Date.now()+30e3){alert('지금보다 늦은 시각을 넣어 주세요');return}bpStart(d.getTime())});
+  var aT=null;document.getElementById('bpA').onclick=function(e){var b=e.target.closest('button');if(!b||!BEND)return;BEND=Math.max(Date.now()+30e3,BEND+(+b.dataset.a)*60e3);bpDraw();clearTimeout(aT);aT=setTimeout(function(){if(BEND)sig('B'+(KIND==='L'?'L':'')+Math.round(BEND/1000))},700)};
+  document.getElementById('bpM').onclick=function(e){var b=e.target.closest('button');if(b&&BEND)sig('M'+b.dataset.m)};
   document.getElementById('bend').onclick=function(){bpClose(true)};
   document.getElementById('bun').onclick=function(){this.hidden=true;BEND=0;clearInterval(bT);sig('U');bpMin(false);bpDraw()};
   document.querySelector('#bp .bh').onclick=function(){bpMin(!document.getElementById('bp').classList.contains('min'))};
