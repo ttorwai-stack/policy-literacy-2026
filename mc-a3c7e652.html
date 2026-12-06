@@ -228,7 +228,7 @@ nav .mid.on{color:var(--acc)}
     h+='<p class="foot">Prompted by kidsreturn_79</p>';
     main.innerHTML=h;scrollTo(0,0);
   }
-  function setFollow(v){follow=v;var bb=document.getElementById('brkb');if(bb)bb.classList.toggle('show',!!CTL);var m=document.getElementById('mid');m.classList.toggle('on',v);m.textContent=CTL?(v?'슬라이드 조종 켜짐':'조종 꺼짐 (누르면 켜짐)'):(v?'화면 따라가기 켜짐':'따라가기 꺼짐 (누르면 켜짐)')}
+  function setFollow(v){follow=v;var bb=document.getElementById('brkb');if(bb)bb.classList.toggle('show',!!CTL);var m=document.getElementById('mid');m.classList.toggle('on',v);m.textContent=CTL?(v?'슬라이드 조종 켜짐':'조종 꺼짐 (누르면 켜짐)'):'조종 코드 넣기 (지금은 화면 따라가기만)'}
   // 연동이 켜져 있으면 휴대폰에서 넘길 때 행사장 안내 화면도 같은 번호로 넘어감
   function go(to){if(to<0||to>=P.length)return false;if(typeof bpClose==='function'&&document.getElementById('bp').classList.contains('on'))bpClose(false);if(!CTL)setFollow(false);render(to);if(follow&&CTL){try{fetch(CTL,{method:'POST',body:DEV+':'+(to+1),keepalive:true}).catch(function(){})}catch(e){}}return true}
 
@@ -271,7 +271,7 @@ nav .mid.on{color:var(--acc)}
   document.addEventListener('touchstart',function(e){if(e.target.closest('nav,header'))return;var t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
   document.addEventListener('touchend',function(e){if(!st)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;st=0;
     if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){var to=dx<0?cur+1:cur-1;if(to<0||to>=P.length)return;main.classList.remove('sl','sr');void main.offsetWidth;main.classList.add(dx<0?'sl':'sr');go(to)}},{passive:true});
-  document.getElementById('mid').onclick=function(){setFollow(!follow);if(follow&&last)render(last-1)};
+  document.getElementById('mid').onclick=function(){if(!CTL){dot.onclick();return}setFollow(!follow);if(follow&&last)render(last-1)};
   // 글자 크기
   var sizes=window.innerWidth>=700?[24,28,32,38]:[18,21,24,28],si=1;try{si=+localStorage.getItem('mc-fs')||1}catch(e){}
   function fs(){document.documentElement.style.setProperty('--fs',sizes[si]+'px')}fs();
@@ -288,7 +288,7 @@ nav .mid.on{color:var(--acc)}
   }
   // 연동 점(오른쪽 위)을 누르면 조종 코드 입력. 한 번 넣으면 이 휴대폰에 저장됨.
   dot.style.cursor='pointer';dot.onclick=function(){var c=prompt(CTL?'조종 코드 (비우면 조종 해제)':'조종 코드');if(c===null)return;c=c.trim();if(!c){CTL=null;try{localStorage.removeItem('pl-mc-key')}catch(e){}setFollow(follow);return}setKey(c)};
-  try{var k0=localStorage.getItem('pl-mc-key');if(k0)setKey(k0)}catch(e){}
+  try{var k0=localStorage.getItem('pl-mc-key');if(k0)setKey(k0);else setTimeout(function(){dot.onclick()},500)}catch(e){}
   render(0);catchup();listen();
   // 실시간 연결이 막히는 망 대비: 6초마다 최신 번호를 직접 확인
   setInterval(function(){if(!document.hidden)catchup()},6000);
