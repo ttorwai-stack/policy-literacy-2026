@@ -109,10 +109,10 @@ nav .mid.on{color:var(--acc)}
 (function(){
   // 안내 화면(정책리터러시_연수안내.html)이 쪽을 넘길 때 보내는 화면 번호를 받는 통로.
   // 오가는 내용은 화면 번호뿐이다.
-  var TOPIC='pl2026mca3c7e6522171068e', BASE='https://ntfy.sh/'+TOPIC, CTL=null;
+  var TOPIC='pl2026mca3c7e6522171068e', BASE='https://ntfy.sh/'+TOPIC, CTL=null, WING=null;
   var DEV='';try{DEV=localStorage.getItem('pl-mc-dev')||'';if(!DEV){DEV=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('pl-mc-dev',DEV)}}catch(e){DEV=Math.random().toString(36).slice(2,12)}
   // 조종(휴대폰으로 안내 화면 넘기기)은 조종 코드를 넣은 휴대폰에서만. 코드는 이 파일에 없고, 코드로 만든 주소로만 신호를 보냄.
-  function setKey(code){if(!code||!window.crypto||!crypto.subtle)return;crypto.subtle.digest('SHA-256',new TextEncoder().encode('pl2026ctl:'+code)).then(function(b){var h=Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('').slice(0,20);CTL='https://ntfy.sh/pl2026c'+h;try{localStorage.setItem('pl-mc-key',code)}catch(e){}setFollow(true)})}
+  function setKey(code){if(!code||!window.crypto||!crypto.subtle)return;crypto.subtle.digest('SHA-256',new TextEncoder().encode('pl2026ctl:'+code)).then(function(b){var h=Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('').slice(0,20);CTL='https://ntfy.sh/pl2026c'+h;crypto.subtle.digest('SHA-256',new TextEncoder().encode('pl2026side:'+code)).then(function(b2){WING='https://ntfy.sh/pl2026s'+Array.prototype.map.call(new Uint8Array(b2),function(x){return('0'+x.toString(16)).slice(-2)}).join('').slice(0,20)});try{localStorage.setItem('pl-mc-key',code)}catch(e){}setFollow(true)})}
   // 화면별 시나리오: c=▶ 조작, s=○ 멘트, n=※ 참고
   var P=[
    {t:'표지',g:'1부 시작 전 안내',L:[
@@ -230,7 +230,7 @@ nav .mid.on{color:var(--acc)}
   }
   function setFollow(v){follow=v;var bb=document.getElementById('brkb');if(bb)bb.classList.toggle('show',!!CTL);var m=document.getElementById('mid');m.classList.toggle('on',v);m.textContent=CTL?(v?'슬라이드 조종 켜짐':'조종 꺼짐 (누르면 켜짐)'):'조종 코드 넣기 (지금은 화면 따라가기만)'}
   // 연동이 켜져 있으면 휴대폰에서 넘길 때 행사장 안내 화면도 같은 번호로 넘어감
-  function go(to){if(to<0||to>=P.length)return false;if(typeof bpClose==='function'&&document.getElementById('bp').classList.contains('on'))bpClose(false);if(!CTL)setFollow(false);render(to);if(follow&&CTL){try{fetch(CTL,{method:'POST',body:DEV+':'+(to+1),keepalive:true}).catch(function(){})}catch(e){}}return true}
+  function go(to){if(to<0||to>=P.length)return false;if(typeof bpClose==='function'&&document.getElementById('bp').classList.contains('on'))bpClose(false);if(!CTL)setFollow(false);render(to);if(follow&&CTL){try{fetch(CTL,{method:'POST',body:DEV+':'+(to+1),keepalive:true}).catch(function(){})}catch(e){}if(WING)try{fetch(WING,{method:'POST',body:'P'+(to+1),keepalive:true}).catch(function(){})}catch(e){}}return true}
 
   // 쉬는 시간: 버튼 → 안내 화면에 쉬는 시간 화면(R) → ▶ 시작(B끝시각) 카운트다운·음악 → 닫기(X)
   var BM=10,BEND=0,bT=null,KIND='R';function knm(){return KIND==='L'?'점심시간':'쉬는 시간'}
