@@ -2813,7 +2813,7 @@ var qrcode = function() {
     return qrcode;
 }));
 </script>
-<script>/*PLVER*/(function(){var V='1207.072436',B='../';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
+<script>/*PLVER*/(function(){var V='1207.072956',B='../';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
 <script>var MC=[
    {t:'표지',g:'1부 시작 전 안내',L:[
     ['c','표지를 띄워 둔 채 등록. 09:30 무렵 시작'],
@@ -3014,6 +3014,10 @@ var qrcode = function() {
   addEventListener('click',function(e){if(BRK){if(e.target.closest('#bkCtl,#bkMc'))return;e.stopImmediatePropagation();ctlShow()}},true);
   var PAIR=null;try{PAIR=localStorage.getItem('pl-pair')}catch(e){}
   function note(t){var d=document.getElementById('pairnote');if(!d){d=document.createElement('div');d.id='pairnote';d.style.cssText='position:fixed;left:50%;top:24px;transform:translateX(-50%);z-index:99;background:rgba(10,18,51,.85);color:#fff;font:600 18px/1.4 Pretendard,"Malgun Gothic",sans-serif;padding:10px 20px;border-radius:8px;pointer-events:none;transition:opacity .4s';document.body.appendChild(d)}d.textContent=t;d.style.opacity=1;clearTimeout(d._t);d._t=setTimeout(function(){d.style.opacity=0},2500)}
+  // 브라우저는 이 PC에서 키나 클릭이 한 번 있기 전에는 소리를 막음(휴대폰 신호로 넘긴 것은 안 쳐 줌). 그 전까지 안내 띠를 띄워 둠.
+  (function(){var ua=navigator.userActivation;if(ua&&ua.hasBeenActive)return;var d=document.createElement('div');d.textContent='소리가 나오게 하려면 이 PC에서 아무 키나 한 번 눌러 주세요 (F = 전체 화면)';d.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:120;background:#c8102e;color:#fff;font:700 22px "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;padding:14px 26px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3)';
+    function add(){document.body.appendChild(d)}if(document.body)add();else addEventListener('DOMContentLoaded',add);
+    function off(){d.remove();removeEventListener('keydown',off,true);removeEventListener('pointerdown',off,true)}addEventListener('keydown',off,true);addEventListener('pointerdown',off,true)})();
   function unpair(){PAIR=null;try{localStorage.removeItem('pl-pair')}catch(e){}note('휴대폰 연결을 해제했습니다 · 다음에 처음 넘기는 휴대폰과 연결됩니다')}
   // 조종 코드(공개 주소에 비밀값을 두지 않으려고 코드에서 신호 주소를 만듦). 이 PC에 한 번 넣으면 저장. K 키로 다시 입력.
   function h20(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('').slice(0,20)})}
