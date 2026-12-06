@@ -263,9 +263,9 @@ body:hover .hint{opacity:.8}
 #brk .bk-ft{position:absolute;right:7em;top:6.4em;font-size:1.6em;color:#b3bad0;font-weight:600}
 #brk .bk-in{position:absolute;left:7em;right:52em;top:10em;bottom:5em;display:flex;flex-direction:column;justify-content:center}
 #brk .bk-tag{font-size:5.6em;font-weight:800;color:#008FD7}
-#brk .bk-cd{font-size:20em;font-weight:900;line-height:1;letter-spacing:-.02em;color:#263D93;font-variant-numeric:tabular-nums;margin-top:.12em}
+#brk .bk-cd{font-size:25em;font-weight:900;line-height:1;letter-spacing:-.02em;color:#263D93;font-variant-numeric:tabular-nums;margin-top:.12em}
 #brk .bk-to{font-size:3.6em;font-weight:600;color:#55607e;margin-top:.5em}
-#brk.done .bk-cd{color:#008FD7}#brk .bk-cd.long{font-size:20em;white-space:nowrap}
+#brk.done .bk-cd{color:#008FD7}#brk .bk-cd.long{font-size:25em;white-space:nowrap}
 #brk .bk-nx{margin-top:1.2em;font-size:3.6em;color:#111a3a;font-weight:700;line-height:1.35;padding-top:.8em;border-top:1px solid #dde2ef}
 #brk .bk-nx:empty{display:none}
 #brk .bk-nx b{display:block;font-weight:800;color:#008FD7;font-size:.8em;margin-bottom:.2em}
@@ -2807,7 +2807,7 @@ var qrcode = function() {
     return qrcode;
 }));
 </script>
-<script>/*PLVER*/(function(){var V='1207.013618',B='../';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
+<script>/*PLVER*/(function(){var V='1207.013744',B='../';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
 <script>var MC=[
    {t:'표지',g:'1부 시작 전 안내',L:[
     ['c','표지를 띄워 둔 채 등록. 09:30 무렵 시작'],
@@ -2968,7 +2968,7 @@ var qrcode = function() {
       var g=document.createRange();g.selectNodeContents(e);var w=g.getBoundingClientRect().width,
         a=document.querySelector('#brk .bk-pl').getBoundingClientRect().left-e.getBoundingClientRect().left,
         f=parseFloat(getComputedStyle(e).fontSize);
-      if(w>0&&a>0&&w>a*.9)e.style.fontSize=(f*a*.9/w)+'px'})();
+      if(w>0&&a>0&&w>a*.93)e.style.fontSize=(f*a*.93/w)+'px'})();
     var dn=BEND&&r===0;if(dn&&BRK===2&&Date.now()>BEND+5000){breakOff();return}el.classList.toggle('done',!!dn);document.getElementById('bkTag').textContent=dn?'곧 강의를 시작합니다':knm();
     if(BEND&&r<=10&&mus)music(false,Math.max(1000,r*1000))}
   function nextOf(t){for(var k=0;k<BL.length;k++){var s0=new Date(BL[k][0]+'T'+BL[k][1]+':00+09:00').getTime();if(s0>=t-10*60e3)return[s0,BL[k]]}return null}
