@@ -33,6 +33,7 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
 .nxt{position:absolute;left:7rem;right:7rem;bottom:4.6rem;font-size:2.8rem;color:var(--nx);font-weight:600;transition:opacity 1.2s var(--ease);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nxt b{font-weight:700;margin:0 .9rem}
 .nxt.out{opacity:0}
+.blank,.blank .stage{background:#000!important}.blank .stage>*{visibility:hidden}
 .foot{position:absolute;right:7rem;top:6.4rem;font-size:1.6rem;color:var(--ft);font-weight:600}
 </style>
 </head>
@@ -79,9 +80,10 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
  function fitT(){var t=$('ttl'),f=8.4;t.style.fontSize=f+'rem';while(t.scrollWidth>t.clientWidth+1&&f>3){f-=.1;t.style.fontSize=f+'rem'}}
  function fit(){document.documentElement.style.fontSize=Math.min(innerWidth/130,innerHeight/90)+'px';if($('ttl').textContent)fitT()}
  var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},1500)}
- function go(d){brk=false;hold=false;var b=man===null?idx(now()):man;man=Math.max(0,Math.min(L.length-1,b+d));tick();toast('수동 '+(man+1)+' / '+L.length+'  ·  Home 키: 자동')}
- function idx(t){var k=0;for(var i=0;i<L.length;i++)if(t>=at(L[i])-LEAD)k=i;return k}
+ function go(d){brk=false;hold=false;var b=man===null?idx(now()):man;man=Math.max(-1,Math.min(L.length-1,b+d));tick();toast(man<0?'검은 화면  ·  Home 키: 자동':'수동 '+(man+1)+' / '+L.length+'  ·  Home 키: 자동')}
+ function idx(t){var k=-1;for(var i=0;i<L.length;i++)if(t>=at(L[i])-LEAD)k=i;return k}
  function paint(i){
+  document.documentElement.classList.toggle('blank',i<0);if(i<0)return;
   var r=L[i],n=L[i+1];
   $('when').innerHTML=(brk?'<span class="tag">다음 강의</span>':r[7]?'<span class="tag">'+esc(r[7])+'</span>':'')+r[1]+' · '+r[2]+' ~ '+r[3];
   $('ttl').textContent=r[4];fitT();
