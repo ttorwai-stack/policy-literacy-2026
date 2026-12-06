@@ -84,7 +84,7 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
  // 휴대폰 신호를 날개가 직접 받음(메인 PC가 꺼져 있어도 따라감). 메인이 넘겨 주는 같은 신호는 2.5초 안이면 버림.
  function direct(code){crypto.subtle.digest('SHA-256',new TextEncoder().encode('pl2026ctl:'+code)).then(function(b){var h=Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('').slice(0,20);
    try{ec&&ec.close()}catch(e){}ec=new EventSource('https://ntfy.sh/pl2026c'+h+'/sse');ec.onmessage=function(e){try{var d=JSON.parse(e.data);if(d.event!=='message')return;var q=String(d.message).split(':');if(q.length!==2||!q[0])return;var c=q[1];dirT=Date.now();
-    if(c==='X'||/^B\d+$/.test(c))onSig(c);else if(c==='R'||c==='L')onSig('R');else if(/^\d+$/.test(c))onSig('P'+c+'.'+Date.now())}catch(x){}}})}
+    if(c==='U'){ran=false;onSig('X')}else if(c==='X'||/^B\d+$/.test(c))onSig(c);else if(/^BL\d+$/.test(c))onSig('B'+c.slice(2));else if(c==='R'||c==='L')onSig('R');else if(/^\d+$/.test(c))onSig('P'+c+'.'+Date.now())}catch(x){}}})}
  function askCode(){var c=prompt('조종 코드 (쉬는 시간 연동용, 휴대폰과 같은 숫자)');if(c&&c.trim())useCode(c.trim())}
  (function(){var c=null;try{c=localStorage.getItem('pl-ctl-code')}catch(e){}if(c)useCode(c);else setTimeout(askCode,600)})();
  try{window._bc=new BroadcastChannel('pl-side');window._bc.onmessage=function(e){if(Date.now()-dirT<2500)return;onSig(e.data)}}catch(x){}

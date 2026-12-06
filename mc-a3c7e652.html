@@ -98,8 +98,8 @@ nav .mid.on{color:var(--acc)}
  <p class="bh"><b id="bpT">쉬는 시간 화면을 띄웠습니다</b><span id="bpS">안내 멘트 뒤 시작</span><span class="cd" id="bpC">10:00</span><span class="mx" id="bpX"></span></p>
  <div class="row" id="bpR"><button type="button" id="bm">−1</button><button type="button" class="go hold" id="bgo">▶ 10분 시작</button><button type="button" id="bpl">+1</button></div>
  <div class="row2" id="bpR2"><input type="time" id="btm" aria-label="끝나는 시각"><button type="button" class="hold" id="bto">▶ 이 시각까지</button></div>
- <p class="hint" id="bpH">시작 버튼은 꾹 길게 누르세요</p>
- <button type="button" class="undo" id="bun" hidden>되돌리기 (음악 끄고 대기로)</button>
+ <p class="hint" id="bpH">시작을 꾹 누르면 그때 화면에 쉬는 시간과 음악이 나옵니다</p>
+ <button type="button" class="undo" id="bun" hidden>되돌리기 (화면·음악 끄고 설정으로)</button>
  <button type="button" class="end" id="bend">쉬는 시간 화면 닫기</button>
 </div></div>
 <nav>
@@ -246,16 +246,16 @@ nav .mid.on{color:var(--acc)}
     document.getElementById('bpC').textContent=(r>=3600?Math.floor(r/3600)+':'+('0'+Math.floor(r%3600/60)).slice(-2):Math.floor(r/60))+':'+('0'+r%60).slice(-2);
     document.getElementById('bpR').style.display=BEND||KIND==='L'?'none':'';document.getElementById('bto').classList.toggle('go',KIND==='L');document.getElementById('bpR2').style.display=BEND?'none':'';document.getElementById('bpH').style.display=BEND?'none':'';
     document.getElementById('bgo').textContent='▶ '+BM+'분 시작';
-    document.getElementById('bpT').textContent=BEND?(r?knm()+' 진행 중':knm()+' 끝'):knm()+' 화면을 띄웠습니다';document.querySelector('#bp .kd').style.display=BEND?'none':'';document.getElementById('kR').classList.toggle('on',KIND==='R');document.getElementById('kL').classList.toggle('on',KIND==='L');
-    document.getElementById('bpS').textContent=BEND?hm(BEND)+'까지':'안내 멘트 뒤 시작';
-    document.getElementById('bend').textContent=BEND?knm()+' 끝내기 (화면 닫기)':knm()+' 화면 닫기'}
+    document.getElementById('bpT').textContent=BEND?(r?knm()+' 진행 중':knm()+' 끝'):knm()+' 설정';document.querySelector('#bp .kd').style.display=BEND?'none':'';document.getElementById('kR').classList.toggle('on',KIND==='R');document.getElementById('kL').classList.toggle('on',KIND==='L');
+    document.getElementById('bpS').textContent=BEND?hm(BEND)+'까지':'아직 화면에 안 뜸';
+    document.getElementById('bend').textContent=BEND?knm()+' 끝내기 (화면 닫기)':'취소'}
   function bpDefT(){var d=new Date(Date.now()+(KIND==='L'?90:8)*60e3),m=d.getMinutes();m=m<=30?30:60;d.setMinutes(m,0,0);document.getElementById('btm').value=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
-  var unT=null;function bpStart(end){var u=document.getElementById('bun');u.hidden=false;clearTimeout(unT);unT=setTimeout(function(){u.hidden=true;bpMin(document.getElementById('bp').classList.contains('min'))},10000);BEND=end;sig('B'+Math.round(BEND/1000));bpMin(true);clearInterval(bT);bT=setInterval(bpDraw,500);bpDraw()}
+  var unT=null;function bpStart(end){var u=document.getElementById('bun');u.hidden=false;clearTimeout(unT);unT=setTimeout(function(){u.hidden=true;bpMin(document.getElementById('bp').classList.contains('min'))},10000);BEND=end;sig('B'+(KIND==='L'?'L':'')+Math.round(BEND/1000));bpMin(true);clearInterval(bT);bT=setInterval(bpDraw,500);bpDraw()}
   function bpMin(v){var b=document.getElementById('bp');b.classList.toggle('min',v);b.classList.toggle('pre',!BEND);document.getElementById('bpX').textContent=v?'▲ 펼치기':'▼ 접기';document.getElementById('main').style.paddingBottom=b.classList.contains('on')?(b.offsetHeight+20)+'px':''}
-  function bpOpen(){document.getElementById('bp').classList.add('on');bpMin(false);document.getElementById('brkb').classList.add('on');BEND=0;BM=10;var h=new Date(),mm=h.getHours()*60+h.getMinutes();KIND=mm>=11*60+30&&mm<12*60+40?'L':'R';bpDefT();bpDraw();sig(KIND);bpMin(true)}
-  function setKind(k){if(BEND)return;KIND=k;bpDefT();bpDraw();sig(k)}
+  function bpOpen(){document.getElementById('bp').classList.add('on');bpMin(false);document.getElementById('brkb').classList.add('on');BEND=0;BM=10;var h=new Date(),mm=h.getHours()*60+h.getMinutes();KIND=mm>=11*60+30&&mm<12*60+40?'L':'R';bpDefT();bpDraw();bpMin(false)}
+  function setKind(k){if(BEND)return;KIND=k;bpDefT();bpDraw()}
   document.getElementById('kR').onclick=function(){setKind('R')};document.getElementById('kL').onclick=function(){setKind('L')};
-  function bpClose(send){document.getElementById('bun').hidden=true;document.getElementById('bp').classList.remove('on');document.getElementById('bp').classList.remove('min');document.getElementById('main').style.paddingBottom='';document.getElementById('brkb').classList.remove('on');BEND=0;clearInterval(bT);if(send)sig('X')}
+  function bpClose(send){document.getElementById('bun').hidden=true;document.getElementById('bp').classList.remove('on');document.getElementById('bp').classList.remove('min');document.getElementById('main').style.paddingBottom='';document.getElementById('brkb').classList.remove('on');var was=BEND;BEND=0;clearInterval(bT);if(send&&was)sig('X')}
 
   // 길게 눌러야 실행(0.8초). 잘못 스친 터치로 쉬는 시간·음악이 켜지지 않게.
   function hold(el,fn){var t=null;function go(e){if(t)return;el.classList.add('ing');t=setTimeout(function(){t=null;el.classList.remove('ing');try{navigator.vibrate&&navigator.vibrate(40)}catch(x){}fn()},800)}
@@ -269,7 +269,7 @@ nav .mid.on{color:var(--acc)}
   document.getElementById('btm').addEventListener('change',function(){bpDraw()});
   hold(document.getElementById('bto'),function(){var v=document.getElementById('btm').value;if(!v)return;var d=new Date(),h=+v.slice(0,2),m=+v.slice(3,5);d.setHours(h,m,0,0);if(d.getTime()<=Date.now()+30e3){alert('지금보다 늦은 시각을 넣어 주세요');return}bpStart(d.getTime())});
   document.getElementById('bend').onclick=function(){bpClose(true)};
-  document.getElementById('bun').onclick=function(){this.hidden=true;BEND=0;clearInterval(bT);sig(KIND);bpMin(true);bpDraw()};
+  document.getElementById('bun').onclick=function(){this.hidden=true;BEND=0;clearInterval(bT);sig('U');bpMin(false);bpDraw()};
   document.querySelector('#bp .bh').onclick=function(){bpMin(!document.getElementById('bp').classList.contains('min'))};
   document.getElementById('prev').onclick=function(){go(cur-1)};
   document.getElementById('next').onclick=function(){go(cur+1)};
