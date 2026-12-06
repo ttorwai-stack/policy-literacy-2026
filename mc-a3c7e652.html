@@ -240,6 +240,7 @@ nav .mid.on{color:var(--acc)}
   function hm(t){var d=new Date(t),h=d.getHours(),m=d.getMinutes();return(h<12?'오전 ':'오후 ')+((h+11)%12+1)+':'+('0'+m).slice(-2)}
   function tEnd(){var v=document.getElementById('btm').value;if(!v)return 0;var d=new Date();d.setHours(+v.slice(0,2),+v.slice(3,5),0,0);return d.getTime()}
   function bpDraw(){var r=BEND?Math.max(0,Math.round((BEND-Date.now())/1000)):KIND==='L'?Math.max(0,Math.round((tEnd()-Date.now())/1000)):BM*60;
+    if(BEND&&Date.now()>BEND+5000){bpClose(true);return}
     document.getElementById('bpC').textContent=(r>=3600?Math.floor(r/3600)+':'+('0'+Math.floor(r%3600/60)).slice(-2):Math.floor(r/60))+':'+('0'+r%60).slice(-2);
     document.getElementById('bpR').style.display=BEND||KIND==='L'?'none':'';document.getElementById('bto').classList.toggle('go',KIND==='L');document.getElementById('bpR2').style.display=BEND?'none':'';document.getElementById('bpH').style.display=BEND?'none':'';
     document.getElementById('bgo').textContent='▶ '+BM+'분 시작';
