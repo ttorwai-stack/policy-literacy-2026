@@ -19,7 +19,7 @@ function onYouTubeIframeAPIReady(){
   onStateChange:function(e){if(e.data===1){if(!started){started=true;fade(VOL,3000)}tell()}
    if(e.data===0&&!LIST){e.target.seekTo(0);e.target.playVideo()}},
   onError:function(e){if(LIST)e.target.nextVideo()}}})}
-addEventListener('message',function(e){var d=e.data,ms=d==='fade'?2500:d&&d.fade;if(ms)fade(0,ms,function(){pl&&pl.pauseVideo&&pl.pauseVideo()})});
+addEventListener('message',function(e){var d=e.data;if(d&&d.cmd&&pl){try{if(d.cmd==='next')pl.nextVideo();else if(d.cmd==='prev')pl.previousVideo()}catch(x){}return}var ms=d==='fade'?2500:d&&d.fade;if(ms)fade(0,ms,function(){pl&&pl.pauseVideo&&pl.pauseVideo()})});
 </script>
 <script src="https://www.youtube.com/iframe_api"></script>
 </body></html>
