@@ -107,6 +107,7 @@ nav .mid.on{color:var(--acc)}
  <button type="button" id="mid" class="mid on">화면 따라가기 켜짐</button>
  <button type="button" id="next">다음 ▶</button>
 </nav>
+<script>/*PLVER*/(function(){var V='1207.005312',B='';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
 <script>
 (function(){
   // 안내 화면(정책리터러시_연수안내.html)이 쪽을 넘길 때 보내는 화면 번호를 받는 통로.
@@ -222,7 +223,7 @@ nav .mid.on{color:var(--acc)}
   function render(i){
     cur=Math.max(0,Math.min(P.length-1,i));var p=P[cur];
     document.getElementById('no').textContent=cur+1;
-    document.getElementById('tt').innerHTML=esc(p.t)+'<small>'+esc(p.g)+' · '+(cur+1)+' / '+P.length+'</small>';
+    document.getElementById('tt').innerHTML=esc(p.t)+'<small>'+esc(p.g)+' · '+(cur+1)+' / '+P.length+' · 판 '+(window.PLVER||'')+'</small>';
     var h='';p.L.forEach(function(l){h+='<p class="ln'+(l[0]==='c'?' cue':l[0]==='n'?' note':'')+'">'+(l[0]==='c'?'▶ ':l[0]==='n'?'※ ':'○ ')+esc(l[1])+'</p>'});
     var nx=P[cur+1];if(nx)h+='<p class="next">다음 화면 <b>'+(cur+2)+'. '+esc(nx.t)+'</b></p>';
     var pv='';if(nx){pv='<p class="sec">다음 화면 '+(cur+2)+'. '+esc(nx.t)+'</p>';nx.L.forEach(function(l){pv+='<p class="ln'+(l[0]==='c'?' cue':l[0]==='n'?' note':'')+'">'+(l[0]==='c'?'▶ ':l[0]==='n'?'※ ':'○ ')+esc(l[1])+'</p>'})}
@@ -230,7 +231,7 @@ nav .mid.on{color:var(--acc)}
     h+='<p class="foot">Prompted by kidsreturn_79</p>';
     main.innerHTML=h;scrollTo(0,0);
   }
-  function setFollow(v){follow=v;var bb=document.getElementById('brkb');if(bb)bb.classList.toggle('show',!!CTL);var m=document.getElementById('mid');m.classList.toggle('on',v);m.textContent=CTL?(sErr&&v?'⚠ '+sErr:v?'슬라이드 조종 켜짐':'조종 꺼짐 (누르면 켜짐)'):'조종 코드 넣기 (지금은 화면 따라가기만)'}
+  function setFollow(v){follow=v;var bb=document.getElementById('brkb');if(bb)bb.classList.toggle('show',!!CTL);var m=document.getElementById('mid');m.classList.toggle('on',v);m.title='판 '+(window.PLVER||'');m.textContent=CTL?(sErr&&v?'⚠ '+sErr:v?'슬라이드 조종 켜짐':'조종 꺼짐 (누르면 켜짐)'):'조종 코드 넣기 (지금은 화면 따라가기만)'}
   // 연동이 켜져 있으면 휴대폰에서 넘길 때 행사장 안내 화면도 같은 번호로 넘어감
   var sT=null,sErr='';
   function post(body){fetch(CTL,{method:'POST',body:DEV+':'+body,keepalive:true}).then(function(r){sErr=r.ok?'':(r.status===429?'신호 한도 초과 · 1분 뒤 다시':'신호 실패('+r.status+')');setFollow(follow)}).catch(function(){sErr='인터넷 끊김 · 신호 못 보냄';setFollow(follow)})}
@@ -244,16 +245,18 @@ nav .mid.on{color:var(--acc)}
   function bpDraw(){var r=BEND?Math.max(0,Math.round((BEND-Date.now())/1000)):KIND==='L'?Math.max(0,Math.round((tEnd()-Date.now())/1000)):BM*60;
     if(BEND&&Date.now()>BEND+5000){bpClose(true);return}
     document.getElementById('bpC').textContent=(r>=3600?Math.floor(r/3600)+':'+('0'+Math.floor(r%3600/60)).slice(-2):Math.floor(r/60))+':'+('0'+r%60).slice(-2);
-    document.getElementById('bpR').style.display=BEND||KIND==='L'?'none':'';document.getElementById('bto').classList.toggle('go',KIND==='L');document.getElementById('bpR2').style.display=BEND?'none':'';document.getElementById('bpH').style.display=BEND?'none':'';
+    document.getElementById('bpR').style.display=BEND||KIND==='L'?'none':'';document.getElementById('bto').classList.toggle('go',KIND==='L'||SC);document.getElementById('bgo').classList.toggle('go',!SC);document.getElementById('bpR2').style.display=BEND?'none':'';document.getElementById('bpH').style.display=BEND?'none':'';
     document.getElementById('bgo').textContent='▶ '+BM+'분 시작';
     document.getElementById('bpT').textContent=BEND?(r?knm()+' 진행 중':knm()+' 끝'):knm()+' 설정';document.querySelector('#bp .kd').style.display=BEND?'none':'';document.getElementById('kR').classList.toggle('on',KIND==='R');document.getElementById('kL').classList.toggle('on',KIND==='L');
     document.getElementById('bpS').textContent=BEND?hm(BEND)+'까지':'아직 화면에 안 뜸';
     document.getElementById('bend').textContent=BEND?knm()+' 끝내기 (화면 닫기)':'취소'}
+  // 시간표: 이 항목에서 쉬는 시간을 열면 종류와 끝나는 시각(다음 강의 시작)이 미리 들어감. 고쳐 쓸 수 있음.
+  var SCHED={16:['L','13:30'],18:['R','15:30'],22:['R','10:30'],24:['L','13:30']},SC=false;
   function bpDefT(){var d=new Date(Date.now()+(KIND==='L'?90:8)*60e3),m=d.getMinutes();m=m<=30?30:60;d.setMinutes(m,0,0);document.getElementById('btm').value=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
   var unT=null;function bpStart(end){var u=document.getElementById('bun');u.hidden=false;clearTimeout(unT);unT=setTimeout(function(){u.hidden=true;bpMin(document.getElementById('bp').classList.contains('min'))},10000);BEND=end;sig('B'+(KIND==='L'?'L':'')+Math.round(BEND/1000));bpMin(true);clearInterval(bT);bT=setInterval(bpDraw,500);bpDraw()}
   function bpMin(v){var b=document.getElementById('bp');b.classList.toggle('min',v);b.classList.toggle('pre',!BEND);document.getElementById('bpX').textContent=v?'▲ 펼치기':'▼ 접기';document.getElementById('main').style.paddingBottom=b.classList.contains('on')?(b.offsetHeight+20)+'px':''}
-  function bpOpen(){document.getElementById('bp').classList.add('on');bpMin(false);document.getElementById('brkb').classList.add('on');BEND=0;BM=10;var h=new Date(),mm=h.getHours()*60+h.getMinutes();KIND=mm>=11*60+30&&mm<12*60+40?'L':'R';bpDefT();bpDraw();bpMin(false)}
-  function setKind(k){if(BEND)return;KIND=k;bpDefT();bpDraw()}
+  function bpOpen(){document.getElementById('bp').classList.add('on');bpMin(false);document.getElementById('brkb').classList.add('on');BEND=0;BM=10;var h=new Date(),mm=h.getHours()*60+h.getMinutes();KIND=mm>=11*60+30&&mm<12*60+40?'L':'R';bpDefT();var sc=SCHED[cur+1];SC=false;if(sc){KIND=sc[0];var d=new Date();d.setHours(+sc[1].slice(0,2),+sc[1].slice(3),0,0);if(d.getTime()>Date.now()+30e3){document.getElementById('btm').value=sc[1];SC=true}else bpDefT()}bpDraw();bpMin(false)}
+  function setKind(k){if(BEND)return;KIND=k;SC=false;bpDefT();bpDraw()}
   document.getElementById('kR').onclick=function(){setKind('R')};document.getElementById('kL').onclick=function(){setKind('L')};
   function bpClose(send){document.getElementById('bun').hidden=true;document.getElementById('bp').classList.remove('on');document.getElementById('bp').classList.remove('min');document.getElementById('main').style.paddingBottom='';document.getElementById('brkb').classList.remove('on');var was=BEND;BEND=0;clearInterval(bT);if(send&&was)sig('X')}
 
