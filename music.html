@@ -8,7 +8,9 @@
 // 곡이 바뀔 때마다 부모 창에 지금 순번을 알려, 다음 쉬는 시간엔 그다음 곡부터 이어서 틂. 목록 끝나면 처음으로.
 var q=new URLSearchParams(location.search),LIST=q.get('list'),I=+(q.get('i')||0),V=q.get('v')||'jfKfPfyJRdk',VOL=+(q.get('vol')||60),pl,ft,started=false,last=-1;
 function fade(to,ms,cb){clearInterval(ft);if(!pl||!pl.getVolume){cb&&cb();return}var from=pl.getVolume(),t0=Date.now();ft=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms);pl.setVolume(Math.round(from+(to-from)*k));if(k>=1){clearInterval(ft);cb&&cb()}},80)}
-function tell(){if(!LIST||!pl||!pl.getPlaylistIndex)return;var i=pl.getPlaylistIndex();if(i>=0&&i!==last){last=i;try{parent.postMessage({plIndex:i},'*')}catch(e){}}}
+var lastV='';
+function tell(){if(!pl)return;try{var d=pl.getVideoData&&pl.getVideoData();if(d&&d.video_id&&d.video_id!==lastV){lastV=d.video_id;parent.postMessage({song:{id:d.video_id,title:d.title||'',by:(d.author||'').replace(/ - Topic$/,'')}},'*')}}catch(e){}
+ if(!LIST||!pl.getPlaylistIndex)return;var i=pl.getPlaylistIndex();if(i>=0&&i!==last){last=i;try{parent.postMessage({plIndex:i},'*')}catch(e){}}}
 function onYouTubeIframeAPIReady(){
  pl=new YT.Player('p',{playerVars:{autoplay:0,controls:0,rel:0,playsinline:1},events:{
   onReady:function(e){e.target.setVolume(0);

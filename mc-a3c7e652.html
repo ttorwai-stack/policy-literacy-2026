@@ -230,13 +230,15 @@ nav .mid.on{color:var(--acc)}
     h+='<p class="foot">Prompted by kidsreturn_79</p>';
     main.innerHTML=h;scrollTo(0,0);
   }
-  function setFollow(v){follow=v;var bb=document.getElementById('brkb');if(bb)bb.classList.toggle('show',!!CTL);var m=document.getElementById('mid');m.classList.toggle('on',v);m.textContent=CTL?(v?'슬라이드 조종 켜짐':'조종 꺼짐 (누르면 켜짐)'):'조종 코드 넣기 (지금은 화면 따라가기만)'}
+  function setFollow(v){follow=v;var bb=document.getElementById('brkb');if(bb)bb.classList.toggle('show',!!CTL);var m=document.getElementById('mid');m.classList.toggle('on',v);m.textContent=CTL?(sErr&&v?'⚠ '+sErr:v?'슬라이드 조종 켜짐':'조종 꺼짐 (누르면 켜짐)'):'조종 코드 넣기 (지금은 화면 따라가기만)'}
   // 연동이 켜져 있으면 휴대폰에서 넘길 때 행사장 안내 화면도 같은 번호로 넘어감
-  function go(to){if(to<0||to>=P.length)return false;if(typeof bpClose==='function'&&document.getElementById('bp').classList.contains('on'))bpClose(false);if(!CTL)setFollow(false);render(to);if(follow&&CTL){try{fetch(CTL,{method:'POST',body:DEV+':'+(to+1),keepalive:true}).catch(function(){})}catch(e){}}return true}
+  var sT=null,sErr='';
+  function post(body){fetch(CTL,{method:'POST',body:DEV+':'+body,keepalive:true}).then(function(r){sErr=r.ok?'':(r.status===429?'신호 한도 초과 · 1분 뒤 다시':'신호 실패('+r.status+')');setFollow(follow)}).catch(function(){sErr='인터넷 끊김 · 신호 못 보냄';setFollow(follow)})}
+  function go(to){if(to<0||to>=P.length)return false;if(typeof bpClose==='function'&&document.getElementById('bp').classList.contains('on'))bpClose(false);if(!CTL)setFollow(false);render(to);try{localStorage.setItem('pl-mc-cur',to)}catch(e){}if(follow&&CTL){clearTimeout(sT);sT=setTimeout(function(){post(cur+1)},180)}return true}
 
   // 쉬는 시간: 버튼 → 안내 화면에 쉬는 시간 화면(R) → ▶ 시작(B끝시각) 카운트다운·음악 → 닫기(X)
   var BM=10,BEND=0,bT=null,KIND='R';function knm(){return KIND==='L'?'점심시간':'쉬는 시간'}
-  function sig(m){if(!CTL)return;try{fetch(CTL,{method:'POST',body:DEV+':'+m,keepalive:true}).catch(function(){})}catch(e){}}
+  function sig(m){if(!CTL)return;clearTimeout(sT);post(m)}
   function hm(t){var d=new Date(t),h=d.getHours(),m=d.getMinutes();return(h<12?'오전 ':'오후 ')+((h+11)%12+1)+':'+('0'+m).slice(-2)}
   function tEnd(){var v=document.getElementById('btm').value;if(!v)return 0;var d=new Date();d.setHours(+v.slice(0,2),+v.slice(3,5),0,0);return d.getTime()}
   function bpDraw(){var r=BEND?Math.max(0,Math.round((BEND-Date.now())/1000)):KIND==='L'?Math.max(0,Math.round((tEnd()-Date.now())/1000)):BM*60;
@@ -283,7 +285,7 @@ nav .mid.on{color:var(--acc)}
   document.getElementById('fs').onclick=function(){si=(si+1)%sizes.length;fs();try{localStorage.setItem('mc-fs',si)}catch(e){}};
   // 연동
   var sseOn=false,last=0,lt=0,dot=document.getElementById('dot');
-  function got(n,t){t=t||0;if(lt&&t<=lt)return;lt=t;n=parseInt(n,10);if(!(n>=1&&n<=P.length))return;last=n;if(follow)render(n-1)}
+  function got(n,t){if(CTL)return;t=t||0;if(lt&&t<=lt)return;lt=t;n=parseInt(n,10);if(!(n>=1&&n<=P.length))return;last=n;if(follow)render(n-1)}
   function catchup(){fetch(BASE+'/json?poll=1&since=12h',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;dot.classList.add('on');return r.text()}).then(function(t){var ls=t.trim().split('\n').filter(Boolean);for(var k=ls.length-1;k>=0;k--){try{var m=JSON.parse(ls[k]);if(m.event==='message'){got(m.message,m.time);break}}catch(e){}}}).catch(function(){if(!sseOn)dot.classList.remove('on')})}
   function listen(){
     var es=new EventSource(BASE+'/sse');
@@ -294,13 +296,14 @@ nav .mid.on{color:var(--acc)}
   // 연동 점(오른쪽 위)을 누르면 조종 코드 입력. 한 번 넣으면 이 휴대폰에 저장됨.
   dot.style.cursor='pointer';dot.onclick=function(){var c=prompt(CTL?'조종 코드 (비우면 조종 해제)':'조종 코드');if(c===null)return;c=c.trim();if(!c){CTL=null;try{localStorage.removeItem('pl-mc-key')}catch(e){}setFollow(follow);return}setKey(c)};
   try{var k0=localStorage.getItem('pl-mc-key');if(k0)setKey(k0);else setTimeout(function(){dot.onclick()},500)}catch(e){}
-  render(0);catchup();listen();
+  var c0=0;try{if(localStorage.getItem('pl-mc-key'))c0=parseInt(localStorage.getItem('pl-mc-cur'),10)||0}catch(e){}
+  render(c0>0&&c0<P.length?c0:0);catchup();listen();
   // 실시간 연결이 막히는 망 대비: 6초마다 최신 번호를 직접 확인
-  setInterval(function(){if(!document.hidden)catchup()},6000);
+  setInterval(function(){if(!document.hidden&&!CTL&&!sseOn)catchup()},30000);
   // 화면이 다시 켜지면 최신 화면으로
   // 발표 중 휴대폰 화면이 꺼지지 않게(지원하는 브라우저만)
   var wl=null;function wake(){try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}catch(e){}}
-  wake();document.addEventListener('visibilitychange',function(){if(!document.hidden){catchup();wake()}});
+  wake();document.addEventListener('visibilitychange',function(){if(!document.hidden){if(!CTL)catchup();wake()}});
 })();
 </script>
 </body>
