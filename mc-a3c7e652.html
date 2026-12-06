@@ -61,6 +61,8 @@ nav .mid.on{color:var(--acc)}
 #brkb{display:none}#brkb.show{display:inline-block}#brkb.on{color:var(--acc);border-color:var(--acc)}
 #bp{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:16px 16px 14px;display:none}
 #bp.on{display:block}
+#bp.min{padding:8px 16px}#bp.min>div>*{display:none!important}#bp.min .bh{display:flex!important;margin:0;cursor:pointer}#bp.min .bh .cd{font-size:26px}#bp.min.pre #bpR{display:grid!important;margin:8px 0 0}#bp.min .undo:not([hidden]){display:block!important;margin:8px 0 0;padding:8px 0}
+#bp .bh .mx{font-size:12px;color:var(--sub);margin-left:8px;white-space:nowrap}
 #bp .bh{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
 #bp .bh b{font-size:15px}#bp .bh span{font-size:13px;color:var(--sub)}
 #bp .bh .cd{font-size:44px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:var(--acc);margin-left:auto}
@@ -93,7 +95,7 @@ nav .mid.on{color:var(--acc)}
 <main id="main"></main>
 <div id="bp"><div>
  <div class="kd"><button type="button" id="kR" class="on">쉬는 시간</button><button type="button" id="kL">점심시간</button></div>
- <p class="bh"><b id="bpT">쉬는 시간 화면을 띄웠습니다</b><span id="bpS">안내 멘트 뒤 시작</span><span class="cd" id="bpC">10:00</span></p>
+ <p class="bh"><b id="bpT">쉬는 시간 화면을 띄웠습니다</b><span id="bpS">안내 멘트 뒤 시작</span><span class="cd" id="bpC">10:00</span><span class="mx" id="bpX"></span></p>
  <div class="row" id="bpR"><button type="button" id="bm">−1</button><button type="button" class="go hold" id="bgo">▶ 10분 시작</button><button type="button" id="bpl">+1</button></div>
  <div class="row2" id="bpR2"><input type="time" id="btm" aria-label="끝나는 시각"><button type="button" class="hold" id="bto">▶ 이 시각까지</button></div>
  <p class="hint" id="bpH">시작 버튼은 꾹 길게 누르세요</p>
@@ -245,11 +247,12 @@ nav .mid.on{color:var(--acc)}
     document.getElementById('bpS').textContent=BEND?hm(BEND)+'까지':'안내 멘트 뒤 시작';
     document.getElementById('bend').textContent=BEND?knm()+' 끝내기 (화면 닫기)':knm()+' 화면 닫기'}
   function bpDefT(){var d=new Date(Date.now()+(KIND==='L'?90:8)*60e3),m=d.getMinutes();m=m<=30?30:60;d.setMinutes(m,0,0);document.getElementById('btm').value=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
-  var unT=null;function bpStart(end){var u=document.getElementById('bun');u.hidden=false;clearTimeout(unT);unT=setTimeout(function(){u.hidden=true},10000);BEND=end;sig('B'+Math.round(BEND/1000));clearInterval(bT);bT=setInterval(bpDraw,500);bpDraw()}
-  function bpOpen(){document.getElementById('bp').classList.add('on');document.getElementById('brkb').classList.add('on');BEND=0;BM=10;var h=new Date(),mm=h.getHours()*60+h.getMinutes();KIND=mm>=11*60+30&&mm<12*60+40?'L':'R';bpDefT();bpDraw();sig(KIND)}
+  var unT=null;function bpStart(end){var u=document.getElementById('bun');u.hidden=false;clearTimeout(unT);unT=setTimeout(function(){u.hidden=true;bpMin(document.getElementById('bp').classList.contains('min'))},10000);BEND=end;sig('B'+Math.round(BEND/1000));bpMin(true);clearInterval(bT);bT=setInterval(bpDraw,500);bpDraw()}
+  function bpMin(v){var b=document.getElementById('bp');b.classList.toggle('min',v);b.classList.toggle('pre',!BEND);document.getElementById('bpX').textContent=v?'▲ 펼치기':'▼ 접기';document.getElementById('main').style.paddingBottom=b.classList.contains('on')?(b.offsetHeight+20)+'px':''}
+  function bpOpen(){document.getElementById('bp').classList.add('on');bpMin(false);document.getElementById('brkb').classList.add('on');BEND=0;BM=10;var h=new Date(),mm=h.getHours()*60+h.getMinutes();KIND=mm>=11*60+30&&mm<12*60+40?'L':'R';bpDefT();bpDraw();sig(KIND);bpMin(true)}
   function setKind(k){if(BEND)return;KIND=k;bpDefT();bpDraw();sig(k)}
   document.getElementById('kR').onclick=function(){setKind('R')};document.getElementById('kL').onclick=function(){setKind('L')};
-  function bpClose(send){document.getElementById('bun').hidden=true;document.getElementById('bp').classList.remove('on');document.getElementById('brkb').classList.remove('on');BEND=0;clearInterval(bT);if(send)sig('X')}
+  function bpClose(send){document.getElementById('bun').hidden=true;document.getElementById('bp').classList.remove('on');document.getElementById('bp').classList.remove('min');document.getElementById('main').style.paddingBottom='';document.getElementById('brkb').classList.remove('on');BEND=0;clearInterval(bT);if(send)sig('X')}
 
   // 길게 눌러야 실행(0.8초). 잘못 스친 터치로 쉬는 시간·음악이 켜지지 않게.
   function hold(el,fn){var t=null;function go(e){if(t)return;el.classList.add('ing');t=setTimeout(function(){t=null;el.classList.remove('ing');try{navigator.vibrate&&navigator.vibrate(40)}catch(x){}fn()},800)}
@@ -263,7 +266,8 @@ nav .mid.on{color:var(--acc)}
   document.getElementById('btm').addEventListener('change',function(){bpDraw()});
   hold(document.getElementById('bto'),function(){var v=document.getElementById('btm').value;if(!v)return;var d=new Date(),h=+v.slice(0,2),m=+v.slice(3,5);d.setHours(h,m,0,0);if(d.getTime()<=Date.now()+30e3){alert('지금보다 늦은 시각을 넣어 주세요');return}bpStart(d.getTime())});
   document.getElementById('bend').onclick=function(){bpClose(true)};
-  document.getElementById('bun').onclick=function(){this.hidden=true;BEND=0;clearInterval(bT);sig(KIND);bpDraw()};
+  document.getElementById('bun').onclick=function(){this.hidden=true;BEND=0;clearInterval(bT);sig(KIND);bpMin(true);bpDraw()};
+  document.querySelector('#bp .bh').onclick=function(){bpMin(!document.getElementById('bp').classList.contains('min'))};
   document.getElementById('prev').onclick=function(){go(cur-1)};
   document.getElementById('next').onclick=function(){go(cur+1)};
   // 휴대폰에서 좌우로 밀어 넘기기(왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전)
