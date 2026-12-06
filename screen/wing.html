@@ -79,13 +79,13 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
  var es=null;
  function useCode(code){if(!code||!window.crypto||!crypto.subtle)return;try{localStorage.setItem('pl-ctl-code',code)}catch(e){}
   crypto.subtle.digest('SHA-256',new TextEncoder().encode('pl2026side:'+code)).then(function(b){var h=Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('').slice(0,20);
-   try{es&&es.close()}catch(e){}es=new EventSource('https://ntfy.sh/pl2026s'+h+'/sse');es.onmessage=function(e){try{var d=JSON.parse(e.data);if(d.event==='message')onSig(d.message)}catch(x){}};toast('조종 코드 적용')})}
+   try{es&&es.close()}catch(e){}es=new EventSource('https://ntfy.sh/pl2026s'+h+'/sse');es.onmessage=function(e){try{var d=JSON.parse(e.data);if(d.event==='message')onSig(d.message)}catch(x){}};es.onopen=function(){toast('휴대폰 연결됨 · 코드 끝자리 '+code.slice(-2))};es.onerror=function(){toast('연결 끊김 · 다시 잇는 중')}})}
  function askCode(){var c=prompt('조종 코드 (쉬는 시간 연동용, 휴대폰과 같은 숫자)');if(c&&c.trim())useCode(c.trim())}
  (function(){var c=null;try{c=localStorage.getItem('pl-ctl-code')}catch(e){}if(c)useCode(c);else setTimeout(askCode,600)})();
  try{window._bc=new BroadcastChannel('pl-side');window._bc.onmessage=function(e){onSig(e.data)}}catch(x){}
  function fitT(){var t=$('ttl'),f=8.4;t.style.fontSize=f+'rem';while(t.scrollWidth>t.clientWidth+1&&f>3){f-=.1;t.style.fontSize=f+'rem'}}
  function fit(){document.documentElement.style.fontSize=Math.min(innerWidth/130,innerHeight/90)+'px';if($('ttl').textContent)fitT()}
- var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},1500)}
+ var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("on")},3000)}
  function go(d){brk=false;hold=false;var b=man===null?idx(now()):man;man=Math.max(-1,Math.min(L.length-1,b+d));tick();toast(man<0?'검은 화면  ·  Home 키: 자동':'수동 '+(man+1)+' / '+L.length+'  ·  Home 키: 자동')}
  function idx(t){var k=-1;for(var i=0;i<L.length;i++)if(t>=at(L[i])-LEAD)k=i;return k}
  function paint(i){
