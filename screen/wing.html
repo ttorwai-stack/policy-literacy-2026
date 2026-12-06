@@ -35,7 +35,7 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
 .nxt.out{opacity:0}
 .blank,.blank .stage{background:#0c1638!important}.blank .stage>*{visibility:hidden}.blank .stage>.s1,.blank .stage>.s2{visibility:visible;opacity:.10}.blank .s1{background:#3a54b8}.blank .s2{background:#1b8fd0}
 .idle{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6rem}.blank .stage>.idle{display:flex;visibility:visible}
-.idle img{width:62rem}.idle .ic{display:none}.blank.fin,.blank.fin .stage{background:#f4f6fb!important}.blank.fin .s1{background:#263D93}.blank.fin .s2{background:#008FD7}.blank.fin .stage>.s1,.blank.fin .stage>.s2{opacity:.05}.fin .idle .iw{display:none}.fin .idle .ic{display:block}.fin .idle h1{color:#263D93}.fin .idle h1 small{color:#008FD7}.idle h1{font-size:11rem;font-weight:800;letter-spacing:-.03em;color:#fff;line-height:1.1;text-align:center}.idle h1 small{display:block;font-size:5rem;font-weight:700;color:#5cc4f5;letter-spacing:0;margin-bottom:2rem}
+html,body{transition:background-color 1.1s ease}.stage{transition:opacity .9s ease,background-color 1.1s ease}.idle img{width:62rem}.idle .ic{display:none}.blank.fin,.blank.fin .stage{background:#f4f6fb!important}.blank.fin .s1{background:#263D93}.blank.fin .s2{background:#008FD7}.blank.fin .stage>.s1,.blank.fin .stage>.s2{opacity:.05}.fin .idle .iw{display:none}.fin .idle .ic{display:block}.fin .idle h1{color:#263D93}.fin .idle h1 small{color:#008FD7}.idle h1{font-size:11rem;font-weight:800;letter-spacing:-.03em;color:#fff;line-height:1.1;text-align:center}.idle h1 small{display:block;font-size:5rem;font-weight:700;color:#5cc4f5;letter-spacing:0;margin-bottom:2rem}
 .foot{position:absolute;right:7rem;top:6.4rem;font-size:1.6rem;color:var(--ft);font-weight:600}
 </style>
 </head>
@@ -49,7 +49,7 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
  <p class="foot">2026 정책 리터러시 연수</p>
  <p class="toast" id="toast"></p>
 </div>
-<script>/*PLVER*/(function(){var V='1207.013744',B='../';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
+<script>/*PLVER*/(function(){var V='1207.013916',B='../';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
 <script>
 (function(){
  // [날짜, 시작, 끝, 강좌명, 소속·직위, 이름, 머리표]
@@ -69,11 +69,17 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
  var $=function(i){return document.getElementById(i)},shown=-2;
  var pman=null,ran=false,pT=null,lastP=0,man=null,hold=false,brk=false,brkEnd=0,shownB=false;
  // 쉬는 시간: 안내 화면 PC가 쉬는 시간을 띄우면(R·B끝시각) 다음 강의를 미리 보여 주고, 닫으면(X) 시간표대로.
- var want=null,thT=null;function theme(t){var r=document.documentElement;if((want||r.dataset.theme)===t)return;want=t;clearTimeout(thT);if(r.dataset.theme===t){document.body.style.opacity=1;want=null;return}document.body.style.transition='opacity .35s';document.body.style.opacity=0;thT=setTimeout(function(){r.dataset.theme=want;want=null;document.body.style.opacity=1},350)}
+ // 화면 바꿈은 한 곳에서: 천천히 사라졌다(0.9초) 바탕색이 부드럽게 바뀌며 천천히 나타남(1.1초). 바뀌는 도중에 또 신호가 오면 마지막 것만 반영.
+ var wTh=document.documentElement.dataset.theme,wFin=false,ap='',busy=false,tg=null;
+ function theme(t){wTh=t;sync()}
+ function key(o){return o.th+'|'+o.i+'|'+o.b+'|'+o.f}
+ function apply(o){var r=document.documentElement;r.dataset.theme=o.th;r.classList.toggle('fin',o.f);var kb=brk;brk=o.b;paint(o.i);brk=kb;ap=key(o);shown=o.i;shownB=o.b}
+ function sync(){if(shown===-2&&!tg)return;var i=man===null?idx(now()):man,o={th:wTh,i:i,b:brk,f:wFin&&i<0};if(key(o)===ap&&!busy)return;tg=o;if(busy)return;busy=true;
+  var st=document.querySelector('.stage');st.style.opacity=0;setTimeout(function(){apply(tg);st.style.opacity=1;setTimeout(function(){busy=false;if(key(tg)!==ap)sync()},1100)},900)}
  function onSig(m){m=String(m);
   // 휴대폰 시나리오 넘기면 날개도 따라감: 1~14 대기 화면, 강의=진한, 쉬는·점심 멘트 항목도 지금 강사 그대로(쉬는 시간 버튼을 눌러야 밝은 '다음 강의')
   var pm=/^P(\d+)\.(\d+)$/.exec(m);if(/^P\d+$/.test(m))return;// 옛 휴대폰의 직접 신호는 무시(메인 PC 중계만 따름)
-  if(pm){if(+pm[2]<=lastP)return;lastP=+pm[2];m='P'+pm[1];var WM={15:[0,0],16:[0,0],17:[1,0],18:[1,0],19:[2,0],20:[-1,0],21:[3,0],22:[3,0],23:[4,0],24:[4,0],25:[5,0],26:[-1,0]},w=WM[+m.slice(1)]||[-1,0];document.documentElement.classList.toggle('fin',m==='P20'||m==='P26');// 하루 일정을 마친 뒤(20·26)는 밝은 바탕 제목 화면
+  if(pm){if(+pm[2]<=lastP)return;lastP=+pm[2];m='P'+pm[1];var WM={15:[0,0],16:[0,0],17:[1,0],18:[1,0],19:[2,0],20:[-1,0],21:[3,0],22:[3,0],23:[4,0],24:[4,0],25:[5,0],26:[-1,0]},w=WM[+m.slice(1)]||[-1,0];wFin=(m==='P20'||m==='P26');// 하루 일정을 마친 뒤(20·26)는 밝은 바탕 제목 화면
    man=w[0];brk=!!w[1];brkEnd=0;hold=false;theme(w[1]?'light':'dark');tick();return}
   if(m==='X'){theme('dark');if(brk){brk=false;if(ran){hold=true}else{man=pman;hold=false}tick()}return}// 시작도 안 하고 닫으면(잘못 누름) 원래 강사로, 쉬는 시간을 돌린 뒤 닫으면 다음 강사로
   if(m==='R'||/^B\d+$/.test(m)){var e=m==='R'?now()+10*60e3:parseInt(m.slice(1),10)*1000,k=-1;for(var j=0;j<L.length;j++)if(at(L[j])>=e-10*60e3){k=j;break}if(man!==null){if(brk)k=man;else if(man>=0)k=man+1}if(k<1)k=1;if(k>=L.length)return;if(k<0)return;if(!brk){pman=man;ran=false}if(m!=='R')ran=true;brk=true;brkEnd=m==='R'?0:e;man=k;theme('light');tick()}}
@@ -105,11 +111,9 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
  function tick(){
   if(brk&&brkEnd&&Date.now()>brkEnd+120e3){onSig('X')}
   if(hold&&man!==null&&idx(now())>=man){hold=false;man=null}
-  var i=man===null?idx(now()):man;if(i===shown&&brk===shownB)return;shownB=brk;
-  var c=$('card'),x=$('nxt');
-  if(shown===-2){paint(i);shown=i;return}
-  shown=i;c.classList.add('out');x.classList.add('out');
-  clearTimeout(pT);pT=setTimeout(function(){paint(shown);c.classList.remove('out');c.classList.add('in');x.classList.remove('out');void c.offsetWidth;c.classList.remove('in')},550);
+  var i=man===null?idx(now()):man;
+  if(shown===-2){apply({th:wTh,i:i,b:brk,f:false});tg=null;return}
+  sync();
  }
  addEventListener('resize',fit);fit();if(document.fonts)document.fonts.ready.then(fit);tick();setInterval(tick,spd>1?100:1000);
  addEventListener('click',function(){go(1)});
