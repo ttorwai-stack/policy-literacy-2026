@@ -2813,7 +2813,7 @@ var qrcode = function() {
     return qrcode;
 }));
 </script>
-<script>/*PLVER*/(function(){var V='1207.015700',B='../';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
+<script>/*PLVER*/(function(){var V='1207.072436',B='../';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
 <script>var MC=[
    {t:'표지',g:'1부 시작 전 안내',L:[
     ['c','표지를 띄워 둔 채 등록. 09:30 무렵 시작'],
@@ -2963,7 +2963,8 @@ var qrcode = function() {
   var SIDE=null;
   var BRK=0,BEND=0,bkT=null,mus=null,KIND='R';function knm(){return KIND==='L'?'점심시간':'쉬는 시간'}
   function hm(t){var d=new Date(t),h=d.getHours(),m=d.getMinutes();return(h<12?'오전 ':'오후 ')+((h+11)%12+1)+':'+('0'+m).slice(-2)}
-  function side(m){if(SIDE)try{fetch(SIDE,{method:'POST',body:m,keepalive:true}).then(function(r){if(!r.ok&&typeof note==='function')note(r.status===429?'날개로 보내는 신호 한도 초과 · 1분 뒤 다시':'날개 신호 실패('+r.status+')')}).catch(function(){if(typeof note==='function')note('인터넷 끊김 · 날개로 신호 못 보냄')})}catch(e){}try{(window._bc=window._bc||new BroadcastChannel('pl-side')).postMessage(m)}catch(e){}}
+  var SV=['https://ntfy.sh','https://ntfy.adminforge.de','https://ntfy.envs.net','https://ntfy.tedomum.net','https://ntfy.mzte.de'],ssq=0;
+  function side(m){if(SIDE){var msg=m+'#'+Date.now().toString(36)+(ssq++%36).toString(36),ok=0,done=0;SV.forEach(function(u){function fin(r){done++;if(r&&r.ok)ok++;if(!ok&&done===SV.length&&typeof note==='function')note('날개로 신호 못 보냄 · 날개는 휴대폰 신호를 직접 받습니다')}try{fetch(u+SIDE,{method:'POST',body:msg,keepalive:true}).then(fin).catch(function(){fin(null)})}catch(e){fin(null)}})}try{(window._bc=window._bc||new BroadcastChannel('pl-side')).postMessage(m)}catch(e){}}
   function bkFit(){document.getElementById('brk').style.fontSize=Math.min(innerWidth/130,innerHeight/90)+'px'}
   function music(on){var box=document.getElementById('bkPl');if(on){if(mus)return;mus=document.createElement('iframe');mus.src=musicUrl();mus.allow='autoplay; encrypted-media';mus.title='쉬는 시간 음악';var fr=document.getElementById('bkFr');fr.innerHTML='';fr.appendChild(mus);box.classList.remove('off')}
     else if(mus){box.classList.remove('play');var ms=arguments[1]||2500,f=mus;mus=null;try{f.contentWindow.postMessage({fade:ms},'*')}catch(e){}setTimeout(function(){box.classList.add('off')},ms);setTimeout(function(){if(!mus&&f.parentNode)f.remove()},ms+1700)}}
@@ -3018,10 +3019,10 @@ var qrcode = function() {
   function h20(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('').slice(0,20)})}
   var rc=null;
   function useCode(code){if(!code||!window.crypto||!crypto.subtle)return;try{localStorage.setItem('pl-ctl-code',code)}catch(e){}
-    h20('pl2026side:'+code).then(function(h){SIDE='https://ntfy.sh/pl2026s'+h});
-    h20('pl2026ctl:'+code).then(function(h){try{rc&&rc.close()}catch(e){}rc=new EventSource('https://ntfy.sh/pl2026c'+h+'/sse');rc.onmessage=onCtl;note('조종 코드 적용(끝자리 '+code.slice(-2)+') · 휴대폰으로 한 번 넘기면 연결됩니다')})}
+    h20('pl2026side:'+code).then(function(h){SIDE='/pl2026s'+h});
+    h20('pl2026ctl:'+code).then(function(h){(rc||[]).forEach(function(x){try{x.close()}catch(e){}});rc=SV.map(function(u){var x=new EventSource(u+'/pl2026c'+h+'/sse');x.onmessage=onCtl;return x});note('조종 코드 적용(끝자리 '+code.slice(-2)+') · 휴대폰으로 한 번 넘기면 연결됩니다')})}
   function askCode(){var c=prompt('조종 코드 (휴대폰에 넣은 것과 같은 숫자)');if(c&&c.trim())useCode(c.trim())}
-  function onCtl(e){try{var m=JSON.parse(e.data);if(m.event!=='message')return;var q=String(m.message).split(':');if(q.length!==2)return;var who=q[0],cmd=q[1],n=parseInt(cmd,10)-1;if(!who)return;var bc=/^BL?\d+$/.test(cmd)||cmd==='X'||cmd==='U'||cmd==='R'||cmd==='L';var mc=/^M(prev|next|list|zero|tog)$/.test(cmd);if(!bc&&!mc&&!(n>=0))return;
+  function onCtl(e){try{var m=JSON.parse(e.data);if(m.event!=='message')return;var q=String(m.message).split(':');if(q.length!==2&&q.length!==3)return;if(q[2]){var sk=q[0]+q[2];window._seen=window._seen||{};if(window._seen[sk])return;window._seen[sk]=1}var who=q[0],cmd=q[1],n=parseInt(cmd,10)-1;if(!who)return;var bc=/^BL?\d+$/.test(cmd)||cmd==='X'||cmd==='U'||cmd==='R'||cmd==='L';var mc=/^M(prev|next|list|zero|tog)$/.test(cmd);if(!bc&&!mc&&!(n>=0))return;
     // 처음 신호를 보낸 휴대폰 하나와만 짝지음. 그 뒤 다른 기기 신호는 무시. 해제는 이 PC에서 U 키.
     if(!PAIR){PAIR=who;try{localStorage.setItem('pl-pair',who)}catch(x){}note('사회자 휴대폰이 연결되었습니다 · 해제는 U 키')}
     if(who!==PAIR){note('다른 휴대폰 신호는 무시 중 · 이 휴대폰으로 바꾸려면 U 키 누른 뒤 다시 넘기기');return}if(mc){if(BRK===2){if(cmd==='Mtog')music(!mus);else mcmd(cmd.slice(1))}return}if(bc){if(cmd==='X'||cmd==='U')breakOff();else if(cmd==='R'||cmd==='L')breakReady(cmd);else{var lk=cmd.charAt(1)==='L';if(BRK&&KIND!==(lk?'L':'R'))breakOff();if(!BRK)KIND=lk?'L':'R';breakStart(parseInt(cmd.slice(lk?2:1),10)*1000)}return}nav(n,1)}catch(x){}}

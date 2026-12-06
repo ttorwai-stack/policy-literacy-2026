@@ -109,7 +109,7 @@ nav .mid.on{color:var(--acc)}
  <button type="button" id="mid" class="mid on">화면 따라가기 켜짐</button>
  <button type="button" id="next">다음 ▶</button>
 </nav>
-<script>/*PLVER*/(function(){var V='1207.015700',B='';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
+<script>/*PLVER*/(function(){var V='1207.072436',B='';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
 <script>
 (function(){
   // 안내 화면(정책리터러시_연수안내.html)이 쪽을 넘길 때 보내는 화면 번호를 받는 통로.
@@ -117,7 +117,7 @@ nav .mid.on{color:var(--acc)}
   var TOPIC='pl2026mca3c7e6522171068e', BASE='https://ntfy.sh/'+TOPIC, CTL=null, WING=null;
   var DEV='';try{DEV=localStorage.getItem('pl-mc-dev')||'';if(!DEV){DEV=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('pl-mc-dev',DEV)}}catch(e){DEV=Math.random().toString(36).slice(2,12)}
   // 조종(휴대폰으로 안내 화면 넘기기)은 조종 코드를 넣은 휴대폰에서만. 코드는 이 파일에 없고, 코드로 만든 주소로만 신호를 보냄.
-  function setKey(code){if(!code||!window.crypto||!crypto.subtle)return;crypto.subtle.digest('SHA-256',new TextEncoder().encode('pl2026ctl:'+code)).then(function(b){var h=Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('').slice(0,20);CTL='https://ntfy.sh/pl2026c'+h;crypto.subtle.digest('SHA-256',new TextEncoder().encode('pl2026side:'+code)).then(function(b2){WING='https://ntfy.sh/pl2026s'+Array.prototype.map.call(new Uint8Array(b2),function(x){return('0'+x.toString(16)).slice(-2)}).join('').slice(0,20)});try{localStorage.setItem('pl-mc-key',code)}catch(e){}setFollow(true)})}
+  function setKey(code){if(!code||!window.crypto||!crypto.subtle)return;crypto.subtle.digest('SHA-256',new TextEncoder().encode('pl2026ctl:'+code)).then(function(b){var h=Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('').slice(0,20);CTL='/pl2026c'+h;crypto.subtle.digest('SHA-256',new TextEncoder().encode('pl2026side:'+code)).then(function(b2){WING='https://ntfy.sh/pl2026s'+Array.prototype.map.call(new Uint8Array(b2),function(x){return('0'+x.toString(16)).slice(-2)}).join('').slice(0,20)});try{localStorage.setItem('pl-mc-key',code)}catch(e){}setFollow(true)})}
   // 화면별 시나리오: c=▶ 조작, s=○ 멘트, n=※ 참고
   var P=[
    {t:'표지',g:'1부 시작 전 안내',L:[
@@ -236,7 +236,9 @@ nav .mid.on{color:var(--acc)}
   function setFollow(v){follow=v;var bb=document.getElementById('brkb');if(bb)bb.classList.toggle('show',!!CTL);var m=document.getElementById('mid');m.classList.toggle('on',v);m.title='판 '+(window.PLVER||'');m.textContent=CTL?(sErr&&v?'⚠ '+sErr:v?'슬라이드 조종 켜짐':'조종 꺼짐 (누르면 켜짐)'):'조종 코드 넣기 (지금은 화면 따라가기만)'}
   // 연동이 켜져 있으면 휴대폰에서 넘길 때 행사장 안내 화면도 같은 번호로 넘어감
   var sT=null,sErr='';
-  function post(body){fetch(CTL,{method:'POST',body:DEV+':'+body,keepalive:true}).then(function(r){sErr=r.ok?'':(r.status===429?'신호 한도 초과 · 1분 뒤 다시':'신호 실패('+r.status+')');setFollow(follow)}).catch(function(){sErr='인터넷 끊김 · 신호 못 보냄';setFollow(follow)})}
+  // 신호는 서버 여러 곳에 한꺼번에 보냄(한 곳이 하루 한도에 걸리거나 죽어도 다른 곳으로 감). 받는 쪽은 같은 신호를 한 번만 처리.
+  var SV=['https://ntfy.sh','https://ntfy.adminforge.de','https://ntfy.envs.net','https://ntfy.tedomum.net','https://ntfy.mzte.de'],sq=0;
+  function post(body){var msg=DEV+':'+body+':'+Date.now().toString(36)+(sq++%36).toString(36),ok=0,done=0,st=0;SV.forEach(function(u){function fin(r){done++;if(r&&r.ok)ok++;else if(r&&r.status===429)st=429;if(ok){if(sErr){sErr='';setFollow(follow)}}else if(done===SV.length){sErr=st===429?'신호 한도 초과 · 모든 서버':'인터넷 끊김 · 신호 못 보냄';setFollow(follow)}}try{fetch(u+CTL,{method:'POST',body:msg,keepalive:true}).then(fin).catch(function(){fin(null)})}catch(e){fin(null)}})}
   function go(to){if(to<0||to>=P.length)return false;if(typeof bpClose==='function'&&document.getElementById('bp').classList.contains('on'))bpClose(false);if(!CTL)setFollow(false);render(to);try{localStorage.setItem('pl-mc-cur',to)}catch(e){}if(follow&&CTL){clearTimeout(sT);sT=setTimeout(function(){post(cur+1)},180)}return true}
 
   // 쉬는 시간: 버튼 → 안내 화면에 쉬는 시간 화면(R) → ▶ 시작(B끝시각) 카운트다운·음악 → 닫기(X)
