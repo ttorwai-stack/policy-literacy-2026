@@ -55,6 +55,7 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
   ['2026-12-08','2일차','09:00','10:30','RAS(독서·예술·스포츠) 교육으로 여는 학교','중앙대학교 교수','이동렬',''],
   ['2026-12-08','2일차','10:30','12:00','교육정책의 학교 안착을 위한 행정실의 역할','경기도교육청 운영지원과 사무관','박광석',''],
   ['2026-12-08','2일차','13:30','15:30','AI 대전환과 AX 행정혁신','녹서포럼 의장','박태웅','명사 초청 특강']];
+ (function(){var b=new URLSearchParams(location.search).get('bg');if(b==='light'||b==='dark')document.documentElement.dataset.theme=b})();
  var LEAD=3*60e3; // 수업 시작 3분 전에 바뀜
  var q=new URLSearchParams(location.search),off=q.get('now')?new Date(q.get('now')).getTime()-Date.now():0,spd=+(q.get('speed')||1),t0=Date.now();
  function now(){return t0+off+(Date.now()-t0)*spd}
@@ -67,7 +68,13 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
  function onSig(m){m=String(m);
   if(m==='X'){theme('dark');if(brk){brk=false;hold=true;tick()}return}
   if(m==='R'||/^B\d+$/.test(m)){var e=m==='R'?now()+10*60e3:parseInt(m.slice(1),10)*1000,k=-1;for(var j=0;j<L.length;j++)if(at(L[j])>=e-10*60e3){k=j;break}if(brk&&m!=='R'&&man!==null)k=man;if(k<0)return;brk=true;brkEnd=m==='R'?0:e;man=k;theme('light');tick()}}
- var ST='';if(ST){try{var es=new EventSource('https://ntfy.sh/'+ST+'/sse');es.onmessage=function(e){try{var d=JSON.parse(e.data);if(d.event==='message')onSig(d.message)}catch(x){}}}catch(x){}}
+ // 신호 주소는 조종 코드로 만듦(공개 주소에 비밀값 X). 이 PC에 한 번 넣으면 저장(메인 화면과 같은 PC면 공유). K 키로 다시 입력.
+ var es=null;
+ function useCode(code){if(!code||!window.crypto||!crypto.subtle)return;try{localStorage.setItem('pl-ctl-code',code)}catch(e){}
+  crypto.subtle.digest('SHA-256',new TextEncoder().encode('pl2026side:'+code)).then(function(b){var h=Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('').slice(0,20);
+   try{es&&es.close()}catch(e){}es=new EventSource('https://ntfy.sh/pl2026s'+h+'/sse');es.onmessage=function(e){try{var d=JSON.parse(e.data);if(d.event==='message')onSig(d.message)}catch(x){}};toast('조종 코드 적용')})}
+ function askCode(){var c=prompt('조종 코드 (쉬는 시간 연동용, 휴대폰과 같은 숫자)');if(c&&c.trim())useCode(c.trim())}
+ (function(){var c=null;try{c=localStorage.getItem('pl-ctl-code')}catch(e){}if(c)useCode(c);else setTimeout(askCode,600)})();
  try{window._bc=new BroadcastChannel('pl-side');window._bc.onmessage=function(e){onSig(e.data)}}catch(x){}
  function fitT(){var t=$('ttl'),f=8.4;t.style.fontSize=f+'rem';while(t.scrollWidth>t.clientWidth+1&&f>3){f-=.1;t.style.fontSize=f+'rem'}}
  function fit(){document.documentElement.style.fontSize=Math.min(innerWidth/130,innerHeight/90)+'px';if($('ttl').textContent)fitT()}
@@ -97,6 +104,7 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
   if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(1);return}
   if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(-1);return}
   if(k==='Home'||k==='Escape'&&!document.fullscreenElement){man=null;brk=false;hold=false;tick();toast('자동 (시간표대로)');return}
+  if(k==='k'||k==='K'||k==='ㅏ'){askCode();return}
   if(e.key==='f'||e.key==='F'){if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen()}});
 })();
 </script>
