@@ -21,7 +21,7 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
 .bi{position:absolute;left:7rem;top:5.6rem;width:22rem}
 .bi.w{display:none}
 :root[data-theme="dark"] .bi.c{display:none}:root[data-theme="dark"] .bi.w{display:block}
-.card{position:absolute;left:7rem;right:7rem;top:12rem;bottom:8rem;display:flex;flex-direction:column;justify-content:center;transition:opacity 1.2s var(--ease),transform 1.2s var(--ease)}
+.card{position:absolute;left:7rem;right:7rem;top:12rem;bottom:8rem;display:flex;flex-direction:column;justify-content:center;transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .card.out{opacity:0;transform:translateY(-1.5rem)}
 .card.in{opacity:0;transform:translateY(2rem);transition:none}
 .when{font-size:4rem;font-weight:700;color:var(--ac)}
@@ -30,7 +30,7 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
 .who b{font-size:21rem;font-weight:900;letter-spacing:-.02em;line-height:1;color:var(--nm)}
 .who span{font-size:5.2rem;font-weight:600;color:var(--t2)}
 .ttl{white-space:nowrap;font-size:8.4rem;font-weight:700;letter-spacing:-.03em;line-height:1.2;margin-top:4.4rem;color:var(--t1)}
-.nxt{position:absolute;left:7rem;right:7rem;bottom:4.6rem;font-size:2.8rem;color:var(--nx);font-weight:600;transition:opacity 1.2s var(--ease);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxt{position:absolute;left:7rem;right:7rem;bottom:4.6rem;font-size:2.8rem;color:var(--nx);font-weight:600;transition:opacity .5s var(--ease);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nxt b{font-weight:700;margin:0 .9rem}
 .nxt.out{opacity:0}
 .blank,.blank .stage{background:#0c1638!important}.blank .stage>*{visibility:hidden}.blank .stage>.s1,.blank .stage>.s2{visibility:visible;opacity:.10}.blank .s1{background:#3a54b8}.blank .s2{background:#1b8fd0}
@@ -66,12 +66,13 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
  function at(r){return new Date(r[0]+'T'+r[2]+':00+09:00').getTime()}
  function esc(s){return s.replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
  var $=function(i){return document.getElementById(i)},shown=-2;
- var man=null,hold=false,brk=false,brkEnd=0,shownB=false;
+ var pT=null,lastP=0,man=null,hold=false,brk=false,brkEnd=0,shownB=false;
  // 쉬는 시간: 안내 화면 PC가 쉬는 시간을 띄우면(R·B끝시각) 다음 강의를 미리 보여 주고, 닫으면(X) 시간표대로.
- function theme(t){var r=document.documentElement;if(r.dataset.theme===t)return;document.body.style.transition='opacity .6s';document.body.style.opacity=0;setTimeout(function(){r.dataset.theme=t;document.body.style.opacity=1},600)}
+ var want=null,thT=null;function theme(t){var r=document.documentElement;if((want||r.dataset.theme)===t)return;want=t;clearTimeout(thT);if(r.dataset.theme===t){document.body.style.opacity=1;want=null;return}document.body.style.transition='opacity .35s';document.body.style.opacity=0;thT=setTimeout(function(){r.dataset.theme=want;want=null;document.body.style.opacity=1},350)}
  function onSig(m){m=String(m);
   // 휴대폰 시나리오 넘기면(P번호) 날개도 따라감: 1~14 검은 화면, 강의 시작=진한, 쉬는·점심=밝은 '다음 강의'
-  if(/^P\d+$/.test(m)){var WM={15:[0,0],16:[1,1],17:[1,0],18:[2,1],19:[2,0],20:[-1,0],21:[3,0],22:[4,1],23:[4,0],24:[5,1],25:[5,0],26:[-1,0]},w=WM[+m.slice(1)]||[-1,0];
+  var pm=/^P(\d+)\.(\d+)$/.exec(m);if(/^P\d+$/.test(m))return;// 옛 휴대폰의 직접 신호는 무시(메인 PC 중계만 따름)
+  if(pm){if(+pm[2]<=lastP)return;lastP=+pm[2];m='P'+pm[1];var WM={15:[0,0],16:[1,1],17:[1,0],18:[2,1],19:[2,0],20:[-1,0],21:[3,0],22:[4,1],23:[4,0],24:[5,1],25:[5,0],26:[-1,0]},w=WM[+m.slice(1)]||[-1,0];
    man=w[0];brk=!!w[1];brkEnd=0;hold=false;theme(w[1]?'light':'dark');tick();return}
   if(m==='X'){theme('dark');if(brk){brk=false;hold=true;tick()}return}
   if(m==='R'||/^B\d+$/.test(m)){var e=m==='R'?now()+10*60e3:parseInt(m.slice(1),10)*1000,k=-1;for(var j=0;j<L.length;j++)if(at(L[j])>=e-10*60e3){k=j;break}if(man!==null){if(brk)k=man;else if(man>=0)k=man+1}if(k<1)k=1;if(k>=L.length)return;if(k<0)return;brk=true;brkEnd=m==='R'?0:e;man=k;theme('light');tick()}}
@@ -103,7 +104,7 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
   var c=$('card'),x=$('nxt');
   if(shown===-2){paint(i);shown=i;return}
   shown=i;c.classList.add('out');x.classList.add('out');
-  setTimeout(function(){paint(i);c.classList.remove('out');c.classList.add('in');x.classList.remove('out');void c.offsetWidth;c.classList.remove('in')},1300);
+  clearTimeout(pT);pT=setTimeout(function(){paint(shown);c.classList.remove('out');c.classList.add('in');x.classList.remove('out');void c.offsetWidth;c.classList.remove('in')},550);
  }
  addEventListener('resize',fit);fit();if(document.fonts)document.fonts.ready.then(fit);tick();setInterval(tick,spd>1?100:1000);
  addEventListener('click',function(){go(1)});

@@ -232,7 +232,7 @@ nav .mid.on{color:var(--acc)}
   }
   function setFollow(v){follow=v;var bb=document.getElementById('brkb');if(bb)bb.classList.toggle('show',!!CTL);var m=document.getElementById('mid');m.classList.toggle('on',v);m.textContent=CTL?(v?'슬라이드 조종 켜짐':'조종 꺼짐 (누르면 켜짐)'):'조종 코드 넣기 (지금은 화면 따라가기만)'}
   // 연동이 켜져 있으면 휴대폰에서 넘길 때 행사장 안내 화면도 같은 번호로 넘어감
-  function go(to){if(to<0||to>=P.length)return false;if(typeof bpClose==='function'&&document.getElementById('bp').classList.contains('on'))bpClose(false);if(!CTL)setFollow(false);render(to);if(follow&&CTL){try{fetch(CTL,{method:'POST',body:DEV+':'+(to+1),keepalive:true}).catch(function(){})}catch(e){}if(WING)try{fetch(WING,{method:'POST',body:'P'+(to+1),keepalive:true}).catch(function(){})}catch(e){}}return true}
+  function go(to){if(to<0||to>=P.length)return false;if(typeof bpClose==='function'&&document.getElementById('bp').classList.contains('on'))bpClose(false);if(!CTL)setFollow(false);render(to);if(follow&&CTL){try{fetch(CTL,{method:'POST',body:DEV+':'+(to+1),keepalive:true}).catch(function(){})}catch(e){}}return true}
 
   // 쉬는 시간: 버튼 → 안내 화면에 쉬는 시간 화면(R) → ▶ 시작(B끝시각) 카운트다운·음악 → 닫기(X)
   var BM=10,BEND=0,bT=null,KIND='R';function knm(){return KIND==='L'?'점심시간':'쉬는 시간'}

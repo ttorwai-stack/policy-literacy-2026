@@ -2911,7 +2911,7 @@ var qrcode = function() {
   }
   function show(i){
     i=Math.max(0,Math.min(S.length-1,i));
-    S[cur].classList.remove('on');if(typeof breakOff==='function')breakOff();if(i!==cur&&typeof side==='function')side('P'+(i+1));if(typeof idle==='function')idle(false);
+    S[cur].classList.remove('on');if(typeof breakOff==='function')breakOff();if(i!==cur&&typeof side==='function')side('P'+(i+1)+'.'+Date.now());if(typeof idle==='function')idle(false);
     // 같은 쪽을 다시 띄울 때도 움직임이 다시 나오게
     void S[i].offsetWidth;
     S[i].classList.add('on');cur=i;
@@ -2996,7 +2996,7 @@ var qrcode = function() {
   function onCtl(e){try{var m=JSON.parse(e.data);if(m.event!=='message')return;var q=String(m.message).split(':');if(q.length!==2)return;var who=q[0],cmd=q[1],n=parseInt(cmd,10)-1;if(!who)return;var bc=/^B\d+$/.test(cmd)||cmd==='X'||cmd==='R'||cmd==='L';if(!bc&&!(n>=0))return;
     // 처음 신호를 보낸 휴대폰 하나와만 짝지음. 그 뒤 다른 기기 신호는 무시. 해제는 이 PC에서 U 키.
     if(!PAIR){PAIR=who;try{localStorage.setItem('pl-pair',who)}catch(x){}note('사회자 휴대폰이 연결되었습니다 · 해제는 U 키')}
-    if(who!==PAIR)return;if(bc){cmd==='X'?breakOff():(cmd==='R'||cmd==='L')?breakReady(cmd):breakStart(parseInt(cmd.slice(1),10)*1000);return}LASTN=n;breakOff();side('P'+(n+1));idle(n>=S.length);if(n<S.length){if(n!==cur)show(n)}else if(n<MC.length&&W&&!W.closed){pv=n;drawPV()}}catch(x){}}
+    if(who!==PAIR)return;if(bc){cmd==='X'?breakOff():(cmd==='R'||cmd==='L')?breakReady(cmd):breakStart(parseInt(cmd.slice(1),10)*1000);return}LASTN=n;breakOff();side('P'+(n+1)+'.'+Date.now());idle(n>=S.length);if(n<S.length){if(n!==cur)show(n)}else if(n<MC.length&&W&&!W.closed){pv=n;drawPV()}}catch(x){}}
   (function(){var c=null;try{c=localStorage.getItem('pl-ctl-code')}catch(e){}if(c)useCode(c);else setTimeout(askCode,600)})();
   // 국민의례 음원·영상: 시작은 소리를 천천히 키우고, 끝나기 직전 소리·화면을 천천히 줄인 뒤 다음 쪽으로
   var FADE=1500;
