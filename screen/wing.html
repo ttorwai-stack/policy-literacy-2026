@@ -77,13 +77,17 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",
   if(m==='X'){theme('dark');if(brk){brk=false;if(ran){hold=true}else{man=pman;hold=false}tick()}return}// 시작도 안 하고 닫으면(잘못 누름) 원래 강사로, 쉬는 시간을 돌린 뒤 닫으면 다음 강사로
   if(m==='R'||/^B\d+$/.test(m)){var e=m==='R'?now()+10*60e3:parseInt(m.slice(1),10)*1000,k=-1;for(var j=0;j<L.length;j++)if(at(L[j])>=e-10*60e3){k=j;break}if(man!==null){if(brk)k=man;else if(man>=0)k=man+1}if(k<1)k=1;if(k>=L.length)return;if(k<0)return;if(!brk){pman=man;ran=false}if(m!=='R')ran=true;brk=true;brkEnd=m==='R'?0:e;man=k;theme('light');tick()}}
  // 신호 주소는 조종 코드로 만듦(공개 주소에 비밀값 X). 이 PC에 한 번 넣으면 저장(메인 화면과 같은 PC면 공유). K 키로 다시 입력.
- var es=null;
+ var es=null,ec=null,dirT=0;
  function useCode(code){if(!code||!window.crypto||!crypto.subtle)return;try{localStorage.setItem('pl-ctl-code',code)}catch(e){}
-  crypto.subtle.digest('SHA-256',new TextEncoder().encode('pl2026side:'+code)).then(function(b){var h=Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('').slice(0,20);
-   try{es&&es.close()}catch(e){}es=new EventSource('https://ntfy.sh/pl2026s'+h+'/sse');es.onmessage=function(e){try{var d=JSON.parse(e.data);if(d.event==='message')onSig(d.message)}catch(x){}};var first=1;es.onopen=function(){if(first){first=0;toast('휴대폰 연결됨 · 코드 끝자리 '+code.slice(-2))}}})}
+  direct(code);crypto.subtle.digest('SHA-256',new TextEncoder().encode('pl2026side:'+code)).then(function(b){var h=Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('').slice(0,20);
+   try{es&&es.close()}catch(e){}es=new EventSource('https://ntfy.sh/pl2026s'+h+'/sse');es.onmessage=function(e){try{var d=JSON.parse(e.data);if(d.event==='message'){if(Date.now()-dirT<2500)return;onSig(d.message)}}catch(x){}};var first=1;es.onopen=function(){if(first){first=0;toast('휴대폰 연결됨 · 코드 끝자리 '+code.slice(-2))}}})}
+ // 휴대폰 신호를 날개가 직접 받음(메인 PC가 꺼져 있어도 따라감). 메인이 넘겨 주는 같은 신호는 2.5초 안이면 버림.
+ function direct(code){crypto.subtle.digest('SHA-256',new TextEncoder().encode('pl2026ctl:'+code)).then(function(b){var h=Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('').slice(0,20);
+   try{ec&&ec.close()}catch(e){}ec=new EventSource('https://ntfy.sh/pl2026c'+h+'/sse');ec.onmessage=function(e){try{var d=JSON.parse(e.data);if(d.event!=='message')return;var q=String(d.message).split(':');if(q.length!==2||!q[0])return;var c=q[1];dirT=Date.now();
+    if(c==='X'||/^B\d+$/.test(c))onSig(c);else if(c==='R'||c==='L')onSig('R');else if(/^\d+$/.test(c))onSig('P'+c+'.'+Date.now())}catch(x){}}})}
  function askCode(){var c=prompt('조종 코드 (쉬는 시간 연동용, 휴대폰과 같은 숫자)');if(c&&c.trim())useCode(c.trim())}
  (function(){var c=null;try{c=localStorage.getItem('pl-ctl-code')}catch(e){}if(c)useCode(c);else setTimeout(askCode,600)})();
- try{window._bc=new BroadcastChannel('pl-side');window._bc.onmessage=function(e){onSig(e.data)}}catch(x){}
+ try{window._bc=new BroadcastChannel('pl-side');window._bc.onmessage=function(e){if(Date.now()-dirT<2500)return;onSig(e.data)}}catch(x){}
  function fitT(){var t=$('ttl'),f=8.4;t.style.fontSize=f+'rem';while(t.scrollWidth>t.clientWidth+1&&f>3){f-=.1;t.style.fontSize=f+'rem'}}
  function fit(){document.documentElement.style.fontSize=Math.min(innerWidth/130,innerHeight/90)+'px';if($('ttl').textContent)fitT()}
  var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("on")},3000)}
