@@ -2813,7 +2813,7 @@ var qrcode = function() {
     return qrcode;
 }));
 </script>
-<script>/*PLVER*/(function(){var V='1207.073914',B='../';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
+<script>/*PLVER*/(function(){var V='1207.074245',B='../';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
 <script>var MC=[
    {t:'표지',g:'1부 시작 전 안내',L:[
     ['c','표지를 띄워 둔 채 등록. 09:30 무렵 시작'],
@@ -2954,7 +2954,7 @@ var qrcode = function() {
   var PLAYLISTS=['RDCLAK5uy_n3QuG8R7-PdIR0VmWV_yUIPtwbDDmlMqg','RDCLAK5uy_kfMW2Y2UK1kekL7he1rey3_T2hd58pj7s','PLbPRhqadp_Xs'];   // 음악을 틀 때마다 두 목록을 번갈아(12.7 사용자 지시), 목록마다 끊긴 다음 곡부터
   var FB='jfKfPfyJRdk';   // 재생목록이 비어 있을 때 틀 영상
   var SONGKEY='pl-song-'+PLAYLISTS[0];
-  function musicUrl(){var i=0,n=0,L='';try{n=+(localStorage.getItem('pl-list-n')||0)||0;localStorage.setItem('pl-list-n',n+1)}catch(e){}
+  function musicUrl(){var i=0,n=0,L='';try{if(Date.now()>=Date.parse('2026-12-07T09:00:00+09:00')&&!localStorage.getItem('pl-reset-1207')){localStorage.setItem('pl-list-n',0);PLAYLISTS.forEach(function(L){localStorage.removeItem('pl-song-'+L)});localStorage.setItem('pl-reset-1207','1')}}catch(e){}try{n=+(localStorage.getItem('pl-list-n')||0)||0;localStorage.setItem('pl-list-n',n+1)}catch(e){}
     if(PLAYLISTS.length){L=PLAYLISTS[n%PLAYLISTS.length];SONGKEY='pl-song-'+L;try{i=+(localStorage.getItem(SONGKEY)||0)}catch(e){}}
     return 'https://ttorwai-stack.github.io/policy-literacy-2026/music.html?m=2&'+(L?'list='+encodeURIComponent(L)+'&i='+i:'v='+FB)+'&vol=60'}
   addEventListener('message',function(e){var d=e.data;if(d&&typeof d.plIndex==='number'){try{localStorage.setItem(SONGKEY,d.plIndex+1)}catch(x){}}
