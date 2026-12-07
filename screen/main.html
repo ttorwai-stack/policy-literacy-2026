@@ -274,6 +274,7 @@ body:hover .hint{opacity:.8}
 #brk.done .bk-cd{color:#008FD7}#brk .bk-cd.long{font-size:25em;white-space:nowrap}
 #brk .bk-nx{margin-top:1.2em;font-size:3.6em;color:#111a3a;font-weight:700;line-height:1.35;padding-top:.8em;border-top:1px solid #dde2ef}
 #brk .bk-nx:empty{display:none}
+#brk.dend .bk-cd{font-size:10em;white-space:nowrap;letter-spacing:-.03em;margin-top:.25em}#brk.dend .bk-to{font-size:3.2em}#brk.dend .bk-nx{font-size:2.9em;font-weight:600;line-height:1.5;margin-top:.9em;padding-top:.7em}#brk.dend .bk-nx b{font-size:.95em;margin-bottom:.35em}#brk.dend .bk-nx u{text-decoration:none;display:block;white-space:nowrap}#brk.dend .bk-nx u em{font-style:normal;font-weight:800;color:#263D93;display:inline-block;min-width:4.2em;font-variant-numeric:tabular-nums}
 #brk .bk-nx b{display:block;font-weight:800;color:#008FD7;font-size:.8em;margin-bottom:.2em}
 #brk .bk-nx i{font-style:normal;color:#55607e;font-weight:600}
 #brk .bk-pl{position:absolute;right:9em;top:50%;width:38em;transform:translateY(-50%);transition:opacity 1.5s}
@@ -2813,7 +2814,7 @@ var qrcode = function() {
     return qrcode;
 }));
 </script>
-<script>/*PLVER*/(function(){var V='1207.160307',B='../';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
+<script>/*PLVER*/(function(){var V='1207.164424',B='../';try{fetch(B+'ver.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!t||t===V||!/^[\w.-]{4,20}$/.test(t))return;var u=new URL(location.href);if(u.searchParams.get('v')===t)return;u.searchParams.set('v',t);location.replace(u.toString())}).catch(function(){})}catch(e){}window.PLVER=V})();</script>
 <script>var MC=[
    {t:'표지',g:'1부 시작 전 안내',L:[
     ['c','표지를 띄워 둔 채 등록. 09:30 무렵 시작'],
@@ -2960,7 +2961,8 @@ var qrcode = function() {
   addEventListener('message',function(e){var d=e.data;if(d&&typeof d.plIndex==='number'){try{localStorage.setItem(SONGKEY,d.plIndex+1)}catch(x){}}
     if(d&&d.song&&/^[\w-]{6,20}$/.test(d.song.id)){var a=document.getElementById('bkArt'),u='https://i.ytimg.com/vi/'+d.song.id+'/',im=new Image();im.onload=function(){if(im.naturalWidth<200){a.style.backgroundImage='url('+u+'mqdefault.jpg)'}else a.style.backgroundImage='url('+u+'hq720.jpg)';a.classList.remove('none')};im.onerror=function(){a.style.backgroundImage='url('+u+'mqdefault.jpg)';a.classList.remove('none')};im.src=u+'hq720.jpg';document.getElementById('bkPl').classList.add('play');var tt=String(d.song.title||''),by=String(d.song.by||'').replace(/\s*-\s*Topic$/i,'').replace(/VEVO$/,''),mm=tt.match(/^(.{1,60}?)\s+[-–—]\s+(.+)$/);if(mm){by=mm[1];tt=mm[2]}tt=tt.replace(/\s*[\(\[][^\)\]]*(official|audio|video|lyric|MV|M\/V|가사)[^\)\]]*[\)\]]/ig,'').trim()||tt;document.getElementById('bkSg').textContent=tt;document.getElementById('bkSb').textContent=by}});
   var SIDE=null;
-  var BRK=0,BEND=0,bkT=null,mus=null,KIND='R';function knm(){return KIND==='L'?'점심시간':'쉬는 시간'}
+  var BRK=0,BEND=0,bkT=null,mus=null,KIND='R';function knm(){return KIND==='E'?'1일차 일정을 마쳤습니다':KIND==='L'?'점심시간':'쉬는 시간'}
+  function dendPaint(){document.getElementById('bkTo').textContent='석식 · 오후 7시까지 · 3층 장미·튤립실';document.getElementById('bkNx').innerHTML='<b>내일 일정 · 12. 8.(화)</b>'+[['07:00','조식(~08:30) · 3층 장미·튤립실'],['','수업 전 체크아웃 · 오전 등록 08:50까지'],['09:00','RAS 교육으로 여는 학교 <i>· 이동렬</i>'],['10:30','교육정책의 학교 안착을 위한 행정실의 역할 <i>· 박광석</i>'],['12:00','점심 · 오후 등록 1:20까지'],['13:30','AI 대전환과 AX 행정혁신 <i>· 박태웅</i>'],['15:30','만족도 조사 후 귀가']].map(function(r){return '<u><em>'+r[0]+'</em>'+r[1]+'</u>'}).join('')}
   function hm(t){var d=new Date(t),h=d.getHours(),m=d.getMinutes();return(h<12?'오전 ':'오후 ')+((h+11)%12+1)+':'+('0'+m).slice(-2)}
   var SV=['https://ntfy.sh','https://ntfy.adminforge.de','https://ntfy.envs.net','https://ntfy.tedomum.net','https://ntfy.mzte.de'],ssq=0;
   function side(m){if(SIDE){var msg=m+'#'+Date.now().toString(36)+(ssq++%36).toString(36),ok=0,done=0;SV.forEach(function(u){function fin(r){done++;if(r&&r.ok)ok++;if(!ok&&done===SV.length&&typeof note==='function')note('날개로 신호 못 보냄 · 날개는 휴대폰 신호를 직접 받습니다')}try{fetch(u+SIDE,{method:'POST',body:msg,keepalive:true}).then(fin).catch(function(){fin(null)})}catch(e){fin(null)}})}try{(window._bc=window._bc||new BroadcastChannel('pl-side')).postMessage(m)}catch(e){}}
@@ -2968,28 +2970,28 @@ var qrcode = function() {
   function music(on){var box=document.getElementById('bkPl');if(on){if(mus)return;mus=document.createElement('iframe');mus.src=musicUrl();mus.allow='autoplay; encrypted-media';mus.title='쉬는 시간 음악';var fr=document.getElementById('bkFr');fr.innerHTML='';fr.appendChild(mus);box.classList.remove('off')}
     else if(mus){box.classList.remove('play');var ms=arguments[1]||2500,f=mus;mus=null;try{f.contentWindow.postMessage({fade:ms},'*')}catch(e){}setTimeout(function(){box.classList.add('off')},ms);setTimeout(function(){if(!mus&&f.parentNode)f.remove()},ms+1700)}}
   function bkTick(){var el=document.getElementById('brk'),r=Math.max(0,Math.round(((BEND||TGT||Date.now()+600e3)-Date.now())/1000));
-    document.getElementById('bkCd').textContent=(r>=3600?Math.floor(r/3600)+':'+('0'+Math.floor(r%3600/60)).slice(-2):Math.floor(r/60))+':'+('0'+r%60).slice(-2);
-    (function(){var e=document.getElementById('bkCd'),L=e.textContent.length;e.classList.toggle('long',r>=3600);
+    document.getElementById('bkCd').textContent=KIND==='E'?'오늘 하루 고생하셨습니다':(r>=3600?Math.floor(r/3600)+':'+('0'+Math.floor(r%3600/60)).slice(-2):Math.floor(r/60))+':'+('0'+r%60).slice(-2);el.classList.toggle('dend',KIND==='E');
+    (function(){var e=document.getElementById('bkCd'),L=e.textContent.length;e.classList.toggle('long',r>=3600&&KIND!=='E');
       if(e._L===L&&e._W===innerWidth)return;e._L=L;e._W=innerWidth;e.style.fontSize='';
       var g=document.createRange();g.selectNodeContents(e);var w=g.getBoundingClientRect().width,
         a=document.querySelector('#brk .bk-pl').getBoundingClientRect().left-e.getBoundingClientRect().left,
         f=parseFloat(getComputedStyle(e).fontSize);
       if(w>0&&a>0&&w>a*.93)e.style.fontSize=(f*a*.93/w)+'px'})();
-    var dn=BEND&&r===0;if(dn&&BRK===2&&Date.now()>BEND+5000){breakOff();return}el.classList.toggle('done',!!dn);document.getElementById('bkTag').textContent=dn?'곧 강의를 시작합니다':knm();
+    var dn=BEND&&r===0;if(dn&&BRK===2&&Date.now()>BEND+5000){breakOff();return}el.classList.toggle('done',!!dn);document.getElementById('bkTag').textContent=dn&&KIND!=='E'?'곧 강의를 시작합니다':knm();
     if(BEND&&r<=10&&mus)music(false,Math.max(1000,r*1000))}
   function nextOf(t){for(var k=0;k<BL.length;k++){var s0=new Date(BL[k][0]+'T'+BL[k][1]+':00+09:00').getTime();if(s0>=t-10*60e3)return[s0,BL[k]]}return null}
-  function breakReady(k){KIND=k==='L'?'L':'R';var el=document.getElementById('brk');BRK=1;BEND=0;music(false);bkFit();
+  function breakReady(k){KIND=k==='L'?'L':k==='E'?'E':'R';var el=document.getElementById('brk');BRK=1;BEND=0;music(false);bkFit();
     var n=nextOf(Date.now()+(KIND==='L'?60:10)*60e3);document.getElementById('bkTo').textContent=KIND==='L'?'식사 장소 · 3층 장미·튤립실':'';
     document.getElementById('bkNx').innerHTML=n&&n[0]-Date.now()<(KIND==='L'?180:90)*60e3?'<b>다음 강의 · '+hm(n[0])+'</b>'+esc(n[1][2])+' <i>· '+esc(n[1][3])+'</i>':'';
-    TGT=defTgt();bkTick();clearInterval(bkT);bkT=setInterval(bkTick,500);el.classList.add('on');ctlDraw();ctlShow();side('R')}
+    if(KIND==='E')dendPaint();TGT=defTgt();bkTick();clearInterval(bkT);bkT=setInterval(bkTick,500);el.classList.add('on');ctlDraw();ctlShow();side('R')}
   function breakStart(end){if(!(end>Date.now()))return;if(!BRK)breakReady(KIND);BRK=2;BEND=end;TGT=end;
-    document.getElementById('bkTo').textContent=KIND==='L'?'식사 장소 · 3층 장미·튤립실':hm(end)+'에 다시 시작합니다';
+    document.getElementById('bkTo').textContent=KIND==='L'?'식사 장소 · 3층 장미·튤립실':hm(end)+'에 다시 시작합니다';if(KIND==='E')dendPaint();
     bkTick();clearInterval(bkT);bkT=setInterval(bkTick,250);music(true);side('B'+Math.round(end/1000))}
 
   // PC에서 목표 시각 맞추기: 마우스를 움직이면 아래 조작부가 뜸(3초 뒤 숨김). 키보드 ↑↓ ±1분, PgUp/PgDn ±5분, Enter 시작, Esc 닫기.
   var TGT=0,ctT=null;
   function defTgt(){if(KIND==='L'){var n=nextOf(Date.now()+60*60e3);if(n)return n[0]}var d=new Date(Date.now()+10*60e3);if(d.getSeconds()||d.getMilliseconds())d.setMinutes(d.getMinutes()+1,0,0);return d.getTime()}
-  function ctlDraw(){document.getElementById('bkT').textContent=hm(TGT);document.getElementById('bkGo').textContent=BRK===2?'▶ 다시 맞춤':'▶ 시작';if(BRK===1){var r=Math.max(0,Math.round((TGT-Date.now())/1000));document.getElementById('bkCd').textContent=(r>=3600?Math.floor(r/3600)+':'+('0'+Math.floor(r%3600/60)).slice(-2):Math.floor(r/60))+':'+('0'+r%60).slice(-2)}}
+  function ctlDraw(){document.getElementById('bkT').textContent=hm(TGT);document.getElementById('bkGo').textContent=BRK===2?'▶ 다시 맞춤':'▶ 시작';if(BRK===1&&KIND!=='E'){var r=Math.max(0,Math.round((TGT-Date.now())/1000));document.getElementById('bkCd').textContent=(r>=3600?Math.floor(r/3600)+':'+('0'+Math.floor(r%3600/60)).slice(-2):Math.floor(r/60))+':'+('0'+r%60).slice(-2)}}
   function ctlShow(){var el=document.getElementById('brk');el.classList.add('ctl');clearTimeout(ctT);ctT=setTimeout(function(){el.classList.remove('ctl')},3000)}
   function nudge(m){TGT=Math.max(Date.now()+60e3,TGT+m*60e3);ctlDraw();ctlShow()}
   function goTgt(){if(TGT<=Date.now()+5000)return;breakStart(TGT);ctlDraw()}
@@ -3003,7 +3005,7 @@ var qrcode = function() {
   function breakOff(){if(!BRK)return;BRK=0;BEND=0;clearInterval(bkT);music(false);document.getElementById('brk').classList.remove('on');side('X');if(LASTN>=S.length)idle(true)}
   addEventListener('resize',function(){if(BRK)bkFit()});
   addEventListener('keydown',function(e){var k=e.key;
-    if(k==='b'||k==='B'||k==='ㅠ'){e.preventDefault();e.stopImmediatePropagation();BRK===0?breakReady('R'):BRK===1?goTgt():breakOff();return}
+    if(k==='b'||k==='B'||k==='ㅠ'){e.preventDefault();e.stopImmediatePropagation();BRK===0?breakReady(window.LASTN===19?'E':'R'):BRK===1?goTgt():breakOff();return}
     if(BRK){var mk={',':'prev','<':'prev','.':'next','>':'next','n':'list','N':'list','ㅜ':'list','0':'zero'}[k];if(mk){e.preventDefault();e.stopImmediatePropagation();mcmd(mk);return}}
     if(BRK&&(k==='m'||k==='M'||k==='ㅡ')){e.preventDefault();e.stopImmediatePropagation();music(!mus);return}
     if(BRK){var dm={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:5,PageDown:-5}[k];
@@ -3028,7 +3030,7 @@ var qrcode = function() {
   function onCtl(e){try{var m=JSON.parse(e.data);if(m.event!=='message')return;var q=String(m.message).split(':');if(q.length!==2&&q.length!==3)return;if(q[2]){var sk=q[0]+q[2];window._seen=window._seen||{};if(window._seen[sk])return;window._seen[sk]=1}var who=q[0],cmd=q[1],n=parseInt(cmd,10)-1;if(!who)return;var bc=/^BL?\d+$/.test(cmd)||cmd==='X'||cmd==='U'||cmd==='R'||cmd==='L';var mc=/^M(prev|next|list|zero|tog)$/.test(cmd);if(!bc&&!mc&&!(n>=0))return;
     // 처음 신호를 보낸 휴대폰 하나와만 짝지음. 그 뒤 다른 기기 신호는 무시. 해제는 이 PC에서 U 키.
     if(!PAIR){PAIR=who;try{localStorage.setItem('pl-pair',who)}catch(x){}note('사회자 휴대폰이 연결되었습니다 · 해제는 U 키')}
-    if(who!==PAIR){note('다른 휴대폰 신호는 무시 중 · 이 휴대폰으로 바꾸려면 U 키 누른 뒤 다시 넘기기');return}if(mc){if(BRK===2){if(cmd==='Mtog')music(!mus);else mcmd(cmd.slice(1))}return}if(bc){if(cmd==='X'||cmd==='U')breakOff();else if(cmd==='R'||cmd==='L')breakReady(cmd);else{var lk=cmd.charAt(1)==='L';if(BRK&&KIND!==(lk?'L':'R'))breakOff();if(!BRK)KIND=lk?'L':'R';breakStart(parseInt(cmd.slice(lk?2:1),10)*1000)}return}nav(n,1)}catch(x){}}
+    if(who!==PAIR){note('다른 휴대폰 신호는 무시 중 · 이 휴대폰으로 바꾸려면 U 키 누른 뒤 다시 넘기기');return}if(mc){if(BRK===2){if(cmd==='Mtog')music(!mus);else mcmd(cmd.slice(1))}return}if(bc){if(cmd==='X'||cmd==='U')breakOff();else if(cmd==='R'||cmd==='L')breakReady(cmd);else{var lk=cmd.charAt(1)==='L',wk=window.LASTN===19?'E':lk?'L':'R';if(BRK&&KIND!==wk)breakOff();if(!BRK)KIND=wk;breakStart(parseInt(cmd.slice(lk?2:1),10)*1000)}return}nav(n,1)}catch(x){}}
   (function(){var c=null;try{c=localStorage.getItem('pl-ctl-code')}catch(e){}if(c)useCode(c);else setTimeout(askCode,600)})();
   // 국민의례 음원·영상: 시작은 소리를 천천히 키우고, 끝나기 직전 소리·화면을 천천히 줄인 뒤 다음 쪽으로
   var FADE=1500;
